@@ -43,36 +43,56 @@ behavior. Other modules' control visibility is preserved.
 
 ## Rage Artwork
 
+Patchwork swaps the token image on the map while the character is raging.
+When Rage ends, the original image returns automatically. Patchwork leaves the
+saved token image, dynamic ring settings, HP, facing, and Rage mechanics alone.
+
+### Set up a character
+
 1. As GM, enable **Rage Artwork** under **Token Appearance** in Patchwork settings and save.
 2. As the GM or a character owner with edit permission, open the character's
    **Prototype Token → Appearance**. Expand **Rage Artwork** and check
    **Enable Rage Artwork**.
-3. Choose a **Rage Token Image** and a **Rage Character Portrait** using the file
-   pickers, or paste paths from Foundry's data folder. Leave either field blank
-   to keep the usual artwork. Use local WebP, PNG, JPEG, GIF or AVIF files that
-   everyone at the table can access. External URLs and video are unsupported.
-4. For **Rage Chat Avatar**, keep the default, reuse either character image or
-   choose **Use Custom Image** and select a separate file. Save the token form.
-5. For a different image on a single placed token, open that token's
-   **Appearance → Rage Artwork** and set **Rage Token Override**. Clear the
-   override to inherit the current prototype choice. Chat always uses the
-   character's choices.
+3. Choose a **Rage Token Image** with the file picker or paste a path from
+   Foundry's data folder. Save the form. Existing tokens use the new choice
+   unless they have their own override.
+4. Apply PF2e's **Effect: Rage** and check the token on the map. Remove the
+   effect to check that the usual image returns. Custom effects that grant
+   the PF2e `rage` roll option also work.
 
-Patchwork follows the PF2e `rage` roll option, including custom effects that grant
-it. The canvas and character sheet return to their usual art when Rage ends.
-Patchwork leaves saved base images, HP, facing and Rage mechanics alone. A
-transformation that already replaces the token image takes priority.
+Use local WebP, PNG, JPEG, GIF, or AVIF files that everyone at the table can
+access. External URLs and video are unsupported. If the token stays the same,
+check that the image loads and that another transformation hasn't already
+replaced the token art. Existing transformations take priority.
 
-Dynamic rings keep their existing settings. If you use **PF2e HUD**, its standard
-persistent portrait follows the Rage Character Portrait. **Image Hover** follows
-its own choice of character or token art, including a placed token's Rage override
-when displaying token art. A custom HUD avatar or specific Image Hover image
-takes priority. Neither module is required.
+### Override one placed token
 
-The chat choice applies to **new** character messages and rolls made during
-Rage. It uses PF2e's existing portrait slot. Select **Use Rage Character
-Portrait** to match the sheet. A roll made before Rage took effect keeps its
-usual image.
+After enabling Rage Artwork on the prototype, open the placed token's
+**Appearance → Rage Artwork** panel. Set **Rage Token Override** and save.
+Clear the field and save to follow the prototype again. The override affects
+only that token. Chat uses the character's choices.
+
+### Character portrait and optional integrations
+
+Set **Rage Character Portrait** on the prototype to change the sheet portrait
+until Rage ends. Token art and portrait art are independent. For example, leave
+**Rage Token Image** blank to change just the portrait.
+
+- **PF2e HUD** shows the Rage portrait in its persistent HUD unless you use a
+  custom avatar.
+- **Image Hover** follows your choice of portrait or token art. When set to
+  token art, it respects the placed token's override. A specific hover image
+  takes priority.
+
+Both integrations are optional.
+
+### Chat avatar
+
+**Rage Chat Avatar** starts at **Keep Default**. Select **Use Rage Token Image**
+or **Use Rage Character Portrait** to reuse the corresponding prototype image,
+or select **Use Custom Image** and choose a **Custom Chat Image**. Save the form.
+The choice applies to PF2e's existing portrait slot on **new** character
+messages and rolls made during Rage. Rolls made before Rage keep their usual image.
 
 - Public chat uses a yes/no marker to remember Rage. Changing the configured
   art can change earlier marked portraits when those cards render again.
@@ -87,7 +107,9 @@ Patchwork leaves the user's profile picture and roll recipients unchanged.
 It does not add media paths to messages. Treat configured art as visible to
 your table.
 
-To turn the feature off, uncheck it on the prototype or disable the world setting.
+### Turn off Rage Artwork
+
+Uncheck **Enable Rage Artwork** on the prototype or disable the world setting.
 You can keep the paths for later. Reopen token configuration after changing the
 world setting.
 

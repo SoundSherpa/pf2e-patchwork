@@ -45,9 +45,10 @@ structures; use the matching feature guide before relying on coverage.
    The six sections stay expanded. Search and permissions hide empty sections.
 2. As GM, open **Hero Points → Session Hero Points — Configure…** to save
    character preferences. Run confirmed resets from the Party Sheet.
-3. To use [Rage Artwork](interface-and-presentation.md#rage-artwork), enable it
-   under **Token Appearance** and save. Set the images on the character's
-   **Prototype Token → Appearance → Rage Artwork** panel.
+3. For [Rage Artwork](interface-and-presentation.md#rage-artwork), the GM enables
+   the world setting under **Token Appearance** and saves. Then open the
+   character's **Prototype Token → Appearance → Rage Artwork**, check
+   **Enable Rage Artwork**, choose a **Rage Token Image**, and save.
 4. Client preferences under **Interface & Chat** apply independently on each
    browser. Find **Log Startup Diagnostics** under **Diagnostics**.
 5. Save settings, then use the feature's normal interface. Special locations are

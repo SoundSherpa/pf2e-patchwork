@@ -9,7 +9,8 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 [![Pathfinder 2e](https://img.shields.io/badge/System-PF2e-blueviolet?style=flat)](https://foundryvtt.com/packages/pf2e/)
 [![MIT License](https://img.shields.io/github/license/SoundSherpa/pf2e-patchwork?style=flat)](https://github.com/SoundSherpa/pf2e-patchwork/blob/main/LICENSE)
 
-[Features](#features) · [Requirements](#requirements-and-compatibility) ·
+[Features](#features) · [Rage token setup](#rage-artwork) ·
+[Requirements](#requirements-and-compatibility) ·
 [Installation](#installation) · [Configuration](#configuration) ·
 [Documentation](#documentation) · [Support](#support-and-issues) ·
 [AI Use](#ai-assisted-development) · [License](#license)
@@ -23,7 +24,7 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 | [Save Playing Tracks](docs/guides/scene-audio.md#save-playing-tracks) | Copies selected playing playlist tracks into a new or existing playlist without interrupting playback. |
 | [Pause Banner Position](docs/guides/interface-and-presentation.md#pause-banner-position) | Lets each client choose Default, Top, Center, or Bottom positioning. |
 | [Chat Toolbar Appearance](docs/guides/interface-and-presentation.md#chat-toolbar-appearance) | Offers Default, Compact, or Custom chat toolbar layout, icon size, and spacing. |
-| [Rage Artwork](docs/guides/interface-and-presentation.md#rage-artwork) | Switches a character's token image, portrait, or chat avatar during Rage. |
+| [Rage Artwork](#rage-artwork) | Automatically swaps a character's token image when Rage starts and restores the usual image when Rage ends. You can also change the character portrait and chat avatar. |
 | [About Face Animation Improvements](docs/guides/interface-and-presentation.md#about-face-animation-improvements) | Improves supported horizontal token flips when About Face and libWrapper are installed. |
 | [Silent GM Initiative](docs/guides/interface-and-presentation.md#silent-gm-initiative) | Controls covered GM-rolled initiative chat cards, Dice So Nice presentation, and related notifications without changing initiative values or turn order. |
 | [Spellcasting Information Icons](docs/guides/spellcasting.md#spellcasting-information-icons) | Adds spell indicators on supported interfaces, with an independent preference for each character on each client. |
@@ -71,13 +72,32 @@ Enable the features you want to use; opt-in world features start disabled.
 
 - **Session Hero Points — Configure…** opens saved character settings. The Party
   Sheet button runs a separate, confirmed reset.
-- As GM, enable **Rage Artwork** under **Token Appearance**. Then choose images
-  on the character's **Prototype Token → Appearance → Rage Artwork** panel.
 - Configure day/night music under **Scene Configuration → Miscellaneous → Audio**.
 - Use the paired **Spellcasting Locked/Unlocked** and **Spellcasting Icons
   Enabled/Disabled** buttons on supported character/preparation interfaces.
 - Find **Movement History** in the **left column of a token's right-click HUD**
   during a started encounter in which that token participates.
+
+### Rage Artwork
+
+Give your character a different token image while raging. Patchwork keeps the
+original artwork and dynamic ring settings intact.
+
+1. **GM** — Open **Game Settings → Configure Settings → PF2e Patchwork → Token Appearance**.
+   Enable **Rage Artwork** and save.
+2. **GM or character owner** — Open the character's **Prototype Token → Appearance**.
+   Expand **Rage Artwork**, check **Enable Rage Artwork**, choose a local image
+   for **Rage Token Image**, and save. To change only the token, leave
+   **Rage Character Portrait** blank and **Rage Chat Avatar** set to **Keep Default**.
+3. Apply PF2e's **Effect: Rage** to the character. The token on the map switches
+   to the chosen image. End Rage to see the original artwork return.
+
+For a different image on one placed token, open that token's **Appearance →
+Rage Artwork** and set **Rage Token Override**. Clear it to use the character's
+choice again.
+
+See the [Rage Artwork guide](docs/guides/interface-and-presentation.md#rage-artwork)
+for dynamic rings, portraits, chat avatars, PF2e HUD, and Image Hover.
 
 ## Documentation
 

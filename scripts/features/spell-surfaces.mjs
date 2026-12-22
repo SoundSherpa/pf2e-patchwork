@@ -90,7 +90,10 @@ export function createSpellSurfaceLifecycle({ hooks, getGame, install, kinds = [
         [`close${name}`, hooks.on(`close${name}`, remove)]);
     }
     registrations.push(["updateActor", hooks.on("updateActor", actor => sync(actor?.uuid))],
-      ["updateUser", hooks.on("updateUser", () => sync())],
+      ["updateUser", hooks.on("updateUser", user => {
+        // Spell preferences and edit permissions belong to the viewing user.
+        if (!user?.id || user.id === getGame().user?.id) sync();
+      })],
       ["deleteActor", hooks.on("deleteActor", actor => {
         for (const [app, record] of surfaces) if (record.actor === actor || record.uuid === actor.uuid) remove(app);
       })]);

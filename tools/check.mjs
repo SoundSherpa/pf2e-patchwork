@@ -32,6 +32,8 @@ export const SOURCE_FILES = [
   "scripts/features/pause-banner-position.mjs",
   "scripts/features/playlist-curation-ui.mjs",
   "scripts/features/playlist-curation.mjs",
+  "scripts/features/rage-artwork.mjs",
+  "scripts/features/rage-config.mjs",
   "scripts/features/session-hero-points-reset.mjs",
   "scripts/features/session-hero-points-ui.mjs",
   "scripts/features/session-hero-points.mjs",

@@ -213,3 +213,49 @@ header.directory-header .header-actions > button[data-patchwork="save-playing-tr
 @media (max-width: 520px) {
   [data-patchwork="session-hero-points"] .patchwork-hero-character { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keep the native Appearance controls and form layout intact. */
+details.patchwork-rage {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-light-primary, #8886);
+  border-radius: 4px;
+}
+details.patchwork-rage > summary { cursor: pointer; font-weight: 600; }
+details.patchwork-rage > .form-group { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block: 0.55rem; }
+details.patchwork-rage > .form-group[hidden] { display: none; }
+details.patchwork-rage > .form-group > label { flex: 1 1 9rem; }
+details.patchwork-rage .form-fields { display: flex; flex: 2 1 12rem; min-width: 0; gap: 0.25rem; }
+details.patchwork-rage :is(input[type=text], select) { flex: 1; min-width: 0; }
+details.patchwork-rage .form-fields button { flex: 0 0 2rem; }
+/* The native token's scale and ring fade do not describe the chosen avatar. */
+header.message-header > .portrait > img[data-patchwork-rage] {
+  transform: none !important;
+  mask-image: none !important;
+}
+
+/* Only Patchwork's headings in Configure Settings. Keep native theme typography. */
+h3[data-patchwork-section] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 0.45em;
+  margin: 1em 0 0.55em;
+  padding: 0;
+  border: 0;
+  color: var(--color-text-primary, inherit);
+  font-size: var(--font-size-22, 1.375rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+h3[data-patchwork-section]::before,
+h3[data-patchwork-section]::after {
+  content: "";
+  flex: 1 1 1em;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--color-border-highlight, #c58c41));
+}
+h3[data-patchwork-section]::after { transform: scaleX(-1); }

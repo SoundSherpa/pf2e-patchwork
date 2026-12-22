@@ -23,6 +23,7 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 | [Save Playing Tracks](docs/guides/scene-audio.md#save-playing-tracks) | Copies selected playing playlist tracks into a new or existing playlist without interrupting playback. |
 | [Pause Banner Position](docs/guides/interface-and-presentation.md#pause-banner-position) | Lets each client choose Default, Top, Center, or Bottom positioning. |
 | [Chat Toolbar Appearance](docs/guides/interface-and-presentation.md#chat-toolbar-appearance) | Offers Default, Compact, or Custom chat toolbar layout, icon size, and spacing. |
+| [Rage Artwork](docs/guides/interface-and-presentation.md#rage-artwork) | Switches a character's token image, portrait, or chat avatar during Rage. |
 | [About Face Animation Improvements](docs/guides/interface-and-presentation.md#about-face-animation-improvements) | Improves supported horizontal token flips when About Face and libWrapper are installed. |
 | [Silent GM Initiative](docs/guides/interface-and-presentation.md#silent-gm-initiative) | Controls covered GM-rolled initiative chat cards, Dice So Nice presentation, and related notifications without changing initiative values or turn order. |
 | [Spellcasting Information Icons](docs/guides/spellcasting.md#spellcasting-information-icons) | Adds spell indicators on supported interfaces, with an independent preference for each character on each client. |
@@ -33,10 +34,12 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 ## Requirements and Compatibility
 
 - **Required:** Foundry VTT generation 14 and the Pathfinder 2e system. No other module
-  is required for Patchwork's core features.
+  is required for Patchwork's core features. Verified with Foundry VTT **14.371**
+  and Pathfinder 2e **8.7.2**.
 - **Optional:** About Face with libWrapper for flip improvements; Dice So Nice for
   covered 3D initiative presentation; Unified Spellbook and PF2e HUD for supported
-  spell displays; PF2e Toolbelt for Hero Action discarding.
+  spell displays, and PF2e Toolbelt for Hero Action discarding. Rage Artwork also
+  supports PF2e HUD portraits and Image Hover.
 - Integrations use specific provider APIs and interface structures. Spell interface
   coverage is partial. Hero Action discarding currently requires the inspected
   PF2e Toolbelt **3.61.3** API contract and enabled Hero Actions. Unknown or missing
@@ -68,6 +71,8 @@ Enable the features you want to use; opt-in world features start disabled.
 
 - **Session Hero Points — Configure…** opens saved character settings. The Party
   Sheet button runs a separate, confirmed reset.
+- As GM, enable **Rage Artwork** under **Token Appearance**. Then choose images
+  on the character's **Prototype Token → Appearance → Rage Artwork** panel.
 - Configure day/night music under **Scene Configuration → Miscellaneous → Audio**.
 - Use the paired **Spellcasting Locked/Unlocked** and **Spellcasting Icons
   Enabled/Disabled** buttons on supported character/preparation interfaces.

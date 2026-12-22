@@ -70,15 +70,20 @@ export function createGMTargetIndicators({ hooks, getGame, getCanvas = () => glo
 
   function sync() {
     if (!running || disposed) return;
-    if (enabled()) requestNativeRefresh(getCanvas()?.tokens?.placeables ?? []);
-    else restore();
+    if (!enabled()) { restore(); return; }
+    // A token without targets needs no pip refresh unless we modified it.
+    for (const token of getCanvas()?.tokens?.placeables ?? []) {
+      if (token?.targeted?.size === 0 && !modified.has(token)) continue;
+      if (token && !token.destroyed) token.renderFlags?.set?.({ refreshTarget: true });
+    }
   }
 
   function present(token) {
     if (!enabled()) {
-      restore();
+      if (modified.size) restore();
       return;
     }
+    if (token?.targeted?.size === 0) return;
     try {
       if (suppressGMTargetPips(token, getGame().user, getCanvas()?.dimensions?.uiScale)) {
         modified.add(token);

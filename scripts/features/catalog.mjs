@@ -12,5 +12,6 @@ export const FEATURES = Object.freeze([
   { id: "spellbook-lock", scope: "actor", priority: "P2", status: "partially-supported" },
   { id: "day-night-crossfade", scope: "scene", priority: "P2", status: "deferred" },
   { id: "session-hero-points", scope: "world", priority: "P2", status: "implemented" },
-  { id: "token-movement-reset", scope: "world", priority: "P2", status: "implemented" }
+  { id: "token-movement-reset", scope: "world", priority: "P2", status: "implemented" },
+  { id: "rage-artwork", scope: "actor", priority: "P2", status: "implemented" }
 ].map((feature) => Object.freeze(feature)));

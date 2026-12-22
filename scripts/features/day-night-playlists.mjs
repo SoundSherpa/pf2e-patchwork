@@ -152,8 +152,11 @@ export function createDayNightPlaylists({ hooks, getGame }) {
     try {
       for (const [event, callback] of [
         ["updateScene", (scene, changes) => {
-          if ("active" in changes || "playlist" in changes || "playlistSound" in changes
-            || scene === getGame().scenes.active) return sync();
+          // Any scene can claim a native playlist. Darkness and the Patchwork
+          // configuration only drive playback on the active scene.
+          if ("active" in changes || "playlist" in changes || "playlistSound" in changes) return sync();
+          if (scene !== getGame().scenes.active) return;
+          if (Object.keys(changes).some(key => /^(environment|flags)([.]|$)/.test(key))) return sync();
         }],
         ["deleteScene", sync], ["deletePlaylist", sync],
         ["userConnected", sync], ["updateUser", sync], ["deleteUser", sync]

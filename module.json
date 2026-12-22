@@ -2,7 +2,7 @@
   "id": "pf2e-patchwork-qol",
   "title": "PF2e Patchwork",
   "description": "Small, independently configurable quality-of-life features for Pathfinder 2e, including GM target indicator suppression, scene-based day/night playlists, client pause-banner positioning, compact chat toolbar controls, GM playlist curation, optional About Face animation improvements, Silent GM Initiative, scoped spellcasting information icons and spellbook UI locking, GM-confirmed session Hero Point resets, and native token movement history controls.",
-  "version": "1.0.0",
+  "version": "1.1.3",
   "authors": [
     {
       "name": "SoundSherpa"
@@ -10,14 +10,17 @@
   ],
   "compatibility": {
     "minimum": "14",
-    "verified": "14.370",
+    "verified": "14.371",
     "maximum": "14"
   },
   "relationships": {
     "systems": [
       {
         "id": "pf2e",
-        "type": "system"
+        "type": "system",
+        "compatibility": {
+          "verified": "8.7.2"
+        }
       }
     ]
   },
@@ -36,7 +39,7 @@
   ],
   "url": "https://github.com/SoundSherpa/pf2e-patchwork",
   "manifest": "https://github.com/SoundSherpa/pf2e-patchwork/releases/latest/download/module.json",
-  "download": "https://github.com/SoundSherpa/pf2e-patchwork/releases/download/v1.0.0/pf2e-patchwork-qol-v1.0.0.zip",
+  "download": "https://github.com/SoundSherpa/pf2e-patchwork/releases/download/v1.1.3/pf2e-patchwork-qol-v1.1.3.zip",
   "license": "LICENSE",
   "bugs": "https://github.com/SoundSherpa/pf2e-patchwork/issues"
 }

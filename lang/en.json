@@ -1,5 +1,26 @@
 {
   "PATCHWORK": {
+    "Rage": {
+      "Title": "Rage Artwork",
+      "Hint": "Allow alternate artwork during Rage. Configure each character under Prototype Token → Appearance.",
+      "Enable": "Enable Rage Artwork",
+      "Token": "Rage Token Image",
+      "Portrait": "Rage Character Portrait",
+      "Chat": "Rage Chat Avatar",
+      "Choices": {
+        "default": "Keep Default",
+        "token": "Use Rage Token Image",
+        "portrait": "Use Rage Character Portrait",
+        "custom": "Use Custom Image"
+      },
+      "Custom": "Custom Chat Image",
+      "Browse": "Browse files",
+      "Invalid": "Choose a local PNG, WebP, JPEG, GIF or AVIF image.",
+      "PickerUnavailable": "Unable to open the file picker. Check your file permissions.",
+      "Help": "Leave a field blank to keep the normal image. Use local image files. Chat uses the character’s defaults.",
+      "Override": "Rage Token Override",
+      "Inherit": "Enable Rage Artwork under Prototype Token → Appearance. Leave this field blank to inherit that image. Only this token is affected."
+    },
     "DayNight": {
       "World": {
         "Name": "Automatic Day/Night Playlists",
@@ -17,6 +38,14 @@
       "Conflict": "Set the scene's normal Scene Playlist to None. Avoid assigning the same playlists through both Foundry and Patchwork to prevent competing playback."
     },
     "Settings": {
+      "Sections": {
+        "HeroPoints": "Hero Points",
+        "Combat": "Combat & Movement",
+        "Appearance": "Token Appearance",
+        "Audio": "Scene Audio",
+        "Interface": "Interface & Chat",
+        "Diagnostics": "Diagnostics"
+      },
       "Debug": {
         "Name": "Log Startup Diagnostics",
         "Hint": "Log Patchwork and Foundry version information to your browser's developer console when Foundry starts."

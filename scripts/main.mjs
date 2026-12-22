@@ -1,6 +1,6 @@
 import { MODULE_ID, VERSION } from "./constants.mjs";
 import { FEATURES } from "./features/catalog.mjs";
-import { registerSettings } from "./settings.mjs";
+import { registerSettings, registerSettingsSections } from "./settings.mjs";
 import { createGMTargetIndicators, registerGMTargetSettings } from "./features/gm-target-indicators.mjs";
 import { createDayNightPlaylists, registerDayNightSettings } from "./features/day-night-playlists.mjs";
 import { createPauseBannerPosition, registerPausePositionSetting } from "./features/pause-banner-position.mjs";
@@ -17,9 +17,11 @@ import { createSessionHeroPoints, registerHeroPointSettings } from "./features/s
 import { createSessionHeroPointUI } from "./features/session-hero-points-ui.mjs";
 import { createTokenMovement, registerTokenMovementSettings } from "./features/token-movement.mjs";
 import { createTokenMovementUI } from "./features/token-movement-ui.mjs";
+import { registerRageSetting } from "./features/rage-config.mjs";
+import { createRageArtwork } from "./features/rage-artwork.mjs";
 
 export function initialize(game, logger = console, onTargetSettingChange, onDayNightChange,
-  onPausePositionChange, onChatToolbarChange, onAboutFaceChange, onSpellInformationChange, onSpellIconPreferencesChange, heroUI, movementUI) {
+  onPausePositionChange, onChatToolbarChange, onAboutFaceChange, onSpellInformationChange, onSpellIconPreferencesChange, heroUI, movementUI, rage) {
   const module = game.modules.get(MODULE_ID);
   if (!module) return false;
   const generation = Number(game.release?.generation);
@@ -30,14 +32,15 @@ export function initialize(game, logger = console, onTargetSettingChange, onDayN
   // Native settings menus render first; put Hero Point fields directly after them.
   registerHeroPointSettings(game.settings, heroUI?.getMenuType());
   registerGMTargetSettings(game.settings, onTargetSettingChange);
+  registerSilentInitiativeSetting(game.settings);
+  registerTokenMovementSettings(game.settings, movementUI?.sync);
+  registerRageSetting(game.settings, rage?.sync);
+  registerAboutFaceSettings(game.settings, onAboutFaceChange);
   registerDayNightSettings(game.settings, onDayNightChange);
   registerPausePositionSetting(game.settings, onPausePositionChange);
   registerChatToolbarSettings(game.settings, onChatToolbarChange);
-  registerAboutFaceSettings(game.settings, onAboutFaceChange);
-  registerSilentInitiativeSetting(game.settings);
   registerSpellInformationSetting(game.settings, onSpellInformationChange);
   registerSpellIconPreferences(game, onSpellIconPreferencesChange);
-  registerTokenMovementSettings(game.settings, movementUI?.sync);
   // Register every feature above this line so diagnostics stay last in the
   // native settings list. Registration does not change stored preferences.
   registerSettings(game.settings);
@@ -78,6 +81,8 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
   const heroUI = createSessionHeroPointUI({ hooks, getGame, service: heroes });
   const movement = createTokenMovement({ getGame, getCanvas });
   const movementUI = createTokenMovementUI({ hooks, getGame, getCanvas, service: movement });
+  const rage = createRageArtwork({ hooks, getGame, getCanvas });
+  let removeSettingsSections;
   let cleaned = false;
   const init = hooks.once("init", () => initialize(getGame(), logger, targets.sync, () => {
     sceneUI.refresh();
@@ -86,15 +91,21 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     spellInformation.sync(); spellbook.sync();
   }, actors => {
     for (const uuid of actors) { spellInformation.sync(uuid); spellbook.sync(uuid); }
-  }, heroUI, movementUI));
+  }, heroUI, movementUI, rage));
+  // Chat history can render before ready. Listen after world settings load.
+  const setup = hooks.once("setup", () => {
+    if (getGame().modules.get(MODULE_ID)?.api) rage.start();
+  });
   const ready = hooks.once("ready", () => {
     const game = getGame();
     const api = game.modules.get(MODULE_ID)?.api;
     if (api) {
+      removeSettingsSections = registerSettingsSections(hooks, game.i18n);
       targets.start(); sceneUI.start(); pause.start(); chatToolbar.start(); curation.start(); facing.start();
       spellInformation.start(); spellbook.start();
       heroUI.start();
       movementUI.start();
+      rage.start();
     }
     if (api && game.settings.get(MODULE_ID, "debug")) {
       logger.debug("PF2e Patchwork |", api.getDiagnostics());
@@ -105,7 +116,9 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     if (cleaned) return;
     cleaned = true;
     hooks.off("init", init);
+    hooks.off("setup", setup);
     hooks.off("ready", ready);
+    removeSettingsSections?.();
     targets.destroy();
     sceneUI.stop();
     pause.stop();
@@ -115,6 +128,7 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     spellInformation.stop();
     spellbook.stop();
     movementUI.stop();
+    rage.stop();
     lifecycles.delete(hooks);
     return Promise.all([music.destroy(), curation.stop(), heroUI.stop()]);
   };

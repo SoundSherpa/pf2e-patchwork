@@ -186,7 +186,8 @@ export function createSessionHeroPoints({ getGame = () => globalThis.game,
         // One bounded operation record fences old confirmations without identifying
         // sessions. Native settings writes do not provide atomic compare-and-set.
         await game.settings.set(MODULE_ID, HERO_RUNS, { ...readRuns(game), operation: { token, owner: game.user.id, status: "running" } });
-        if (!active() || !owns()) throw fail("authority");
+        // The per-row check below also handles cancellation during the first
+        // ledger write. Fall through to finalize a guard we still own.
         let deckStopped = false;
         for (const row of preview.rows) {
           if (!active() || !owns()) { result.stopped.push(row.uuid); continue; }
@@ -199,14 +200,21 @@ export function createSessionHeroPoints({ getGame = () => globalThis.game,
           if (live.from === live.to) result.unchanged.push(row.uuid);
           else try {
             // Only the native Hero Point value changes; no max, ownership or flags.
-            await actor.update({ "system.resources.heroPoints.value": row.to });
+            const updated = await actor.update({ "system.resources.heroPoints.value": row.to });
+            if (!updated || game.actors.get(row.id) !== actor || actor.system.resources.heroPoints.value !== row.to) {
+              result.failed.push({ uuid: row.uuid, reason: "update" });
+              continue;
+            }
             result.updated.push(row.uuid);
           } catch { result.failed.push({ uuid: row.uuid, reason: "update" }); continue; }
           if (preview.deck) {
             const allowed = () => {
-              try { return active() && owns() &&
-                !heroEligibility(game, actor, heroConfiguration(game).overrides) && actor.system.resources.heroPoints.value === row.to; }
-              catch { return false; }
+              try {
+                const config = heroConfiguration(game);
+                return active() && owns() && game.actors.party?.uuid === preview.party &&
+                  config.deck && JSON.stringify(config) === preview.config &&
+                  !heroEligibility(game, actor, config.overrides) && actor.system.resources.heroPoints.value === row.to;
+              } catch { return false; }
             };
             const card = preview.deck.available && !deckStopped && allowed() ? await discardHeroHand({ game, actor, row, preview: preview.deck,
               current: allowed }) : { status: "skipped", reason: deckStopped ? "previous-uncertain" : preview.deck.reason ?? "authority" };

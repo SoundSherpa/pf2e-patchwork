@@ -56,8 +56,8 @@ function fixture(t,options={}) {
  return {root,github,context,state,options,triggeringActor:"SoundSherpa"};
 }
 
-test("public source exactly matches the 47-file allowlist and documentation links",()=>{
- const result=validateSource(fileURLToPath(source));assert.equal(result.files,47);assert.ok(result.links>50);
+test("public source exactly matches the 49-file allowlist and documentation links",()=>{
+ const result=validateSource(fileURLToPath(source));assert.equal(result.files,49);assert.ok(result.links>50);
  assert.equal(SOURCE_FILES.length,new Set(SOURCE_FILES).size);
 });
 for(const scenario of ["unexpected-file","symlink","encoded-path"])test(`source validation handles ${scenario}`,t=>{
@@ -72,14 +72,14 @@ for(const scenario of ["unexpected-file","symlink","encoded-path"])test(`source 
   rmSync(join(root,"docs"),{recursive:true});symlinkSync(target,join(root,"docs"),process.platform==="win32"?"junction":"dir");
   assert.throws(()=>validateSource(root),/symlink/);return;
  } else {
-  assert.equal(validateSource(fileURLToPath(pathToFileURL(root))).files,47);return;
+  assert.equal(validateSource(fileURLToPath(pathToFileURL(root))).files,49);return;
  }
  assert.throws(()=>validateSource(root),/allowlist/);
 });
 
 test("synchronized stable metadata, original screenshot, MIT and public AI disclosure",()=>{
  const m=JSON.parse(readFileSync(new URL("module.json",source)));const p=JSON.parse(readFileSync(new URL("package.json",source)));
- assert.equal(m.id,MODULE_ID);assert.equal(m.version,VERSION);assert.equal(p.version,VERSION);assert.equal(VERSION,"1.0.0");
+ assert.equal(m.id,MODULE_ID);assert.equal(m.version,VERSION);assert.equal(p.version,VERSION);assert.equal(VERSION,"1.1.3");
  assert.equal(p.license,"MIT");assert.equal(m.license,"LICENSE");assert.match(readFileSync(new URL("LICENSE",source),"utf8"),/Copyright \(c\) 2026 SoundSherpa/);
  assert.equal(sha256(readFileSync(new URL("assets/readme/playlist-creation.png",source))),"3358ccbff446eb8affcbdf2b95eeb3b1e6627cc2fe243d1ec3ace0e4a14a3c0b");
  assert.match(readFileSync(new URL("README.md",source),"utf8"),/AI-Assisted Development/);

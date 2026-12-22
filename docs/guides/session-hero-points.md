@@ -36,7 +36,10 @@ reset uses saved configuration. Reloads and reconnects never reset resources.
 The Party Sheet button opens confirmation directly, not configuration. A later
 intentional reset requires fresh confirmation, without a visible session ID.
 Already-correct point totals skip unnecessary actor updates but remain eligible
-for optional card discarding. Failed resource updates do not discard that actor's cards.
+for optional card discarding. Patchwork checks that each update took effect
+before discarding cards. A cancelled or ineffective update leaves that hand alone.
+Changing the active party or discard setting while points are being saved also
+stops the pending discard. Review partial results before trying again.
 
 ## Optional PF2e Toolbelt cards
 

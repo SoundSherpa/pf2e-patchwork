@@ -22,15 +22,16 @@ The module ID is `pf2e-patchwork-qol`. Preserve that folder name and its setting
 
 ## Compatibility
 
-Required: **Foundry VTT generation 14** and **Pathfinder 2e**. Optional integrations
-below have specific provider contracts and partial interface coverage.
+Patchwork requires **Foundry VTT generation 14** and **Pathfinder 2e**. Version
+1.1.3 was verified with Foundry VTT **14.371** and Pathfinder 2e **8.7.2**.
 
 | Optional module | Integration boundary |
 | --- | --- |
 | About Face + libWrapper | Only recognized horizontal-flip policies, animation/update markers, and delayed-flip queue APIs. Unknown contracts retain native/provider behavior; rotation and unsupported modes remain provider-owned. |
 | Dice So Nice | Covered GM initiative presentation uses skip flags and the message-preprocessing hook. Other animations are unaffected; custom overlays need separate verification. |
 | Unified Spellbook | Matching native character-sheet Unified View rows. Source inspection used 1.0.0; it is not a guarantee for every interface or later version. |
-| PF2e HUD | Matching spell sidebar rows and resolver API. Source inspection used 2.57.0; shortcuts, radial menus, and arbitrary popups are not covered. |
+| PF2e HUD | Matching spell sidebar rows and resolver API. Source inspection used 2.57.0; shortcuts, radial menus, and arbitrary popups are not covered. The standard persistent portrait follows the Rage portrait. Custom avatars take priority. |
+| Image Hover | Follows the selected portrait or token art during Rage. Specific hover images take priority. |
 | PF2e Toolbelt | Optional discard-only Hero Actions integration checks the inspected 3.61.3 API, enabled Hero Actions, and readable hands. Other versions/contracts skip discarding while normal Hero Point resets remain usable. |
 
 The provider inspection versions above identify evidence, not recommended latest
@@ -41,11 +42,15 @@ structures; use the matching feature guide before relying on coverage.
 ## Finding settings
 
 1. Open **Game Settings → Configure Settings → PF2e Patchwork**.
-2. As GM, use **Session Hero Points — Configure…** at the top; **Enable Resets** and
-   **Default Amount** follow it. Configure is settings-only.
-3. Enable only the world features you want. Client pause/chat preferences apply
-   independently on each browser/client. **Log Startup Diagnostics** is last.
-4. Save settings, then use the feature's normal interface. Special locations are
+   The six sections stay expanded. Search and permissions hide empty sections.
+2. As GM, open **Hero Points → Session Hero Points — Configure…** to save
+   character preferences. Run confirmed resets from the Party Sheet.
+3. To use [Rage Artwork](interface-and-presentation.md#rage-artwork), enable it
+   under **Token Appearance** and save. Set the images on the character's
+   **Prototype Token → Appearance → Rage Artwork** panel.
+4. Client preferences under **Interface & Chat** apply independently on each
+   browser. Find **Log Startup Diagnostics** under **Diagnostics**.
+5. Save settings, then use the feature's normal interface. Special locations are
    linked from the [documentation index](../README.md).
 
 Spell icons use a character/client button rather than a visible module-setting

@@ -1,8 +1,12 @@
 # PF2e Patchwork
 
-A modular collection of lightweight quality-of-life improvements for Pathfinder 2e
-on Foundry VTT. Patchwork focuses on convenience, interface customization, and
-reducing repetitive manual tasks. Choose the features that suit your table.
+PF2e Patchwork adds optional tools for Pathfinder 2e on Foundry VTT.
+Choose the features that suit your table.
+
+**New in v1.2.0** · [Hand Management](docs/guides/hand-management.md) lets you
+free a hand and finish a draw in one step. [Alchemist Vial Reminder](docs/guides/alchemist-vial-reminder.md)
+tracks time outside combat and lets you refill Versatile Vials from a private
+whisper. The GM can enable either feature under **Combat & Movement**.
 
 [![Latest Release](https://img.shields.io/github/v/release/SoundSherpa/pf2e-patchwork?style=flat&label=Latest%20Release)](https://github.com/SoundSherpa/pf2e-patchwork/releases/latest)
 [![Foundry VTT](https://img.shields.io/badge/Foundry-v14-orange?style=flat)](https://foundryvtt.com/)
@@ -28,6 +32,8 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 | [Rage Artwork](#rage-artwork) | Automatically swaps a character's token image when Rage starts and restores the usual image when Rage ends. You can also change the character portrait and chat avatar. |
 | [About Face Animation Improvements](docs/guides/interface-and-presentation.md#about-face-animation-improvements) | Improves supported horizontal token flips when About Face and libWrapper are installed. |
 | [Silent GM Initiative](docs/guides/interface-and-presentation.md#silent-gm-initiative) | Controls covered GM-rolled initiative chat cards, Dice So Nice presentation, and related notifications without changing initiative values or turn order. |
+| [Hand Management](docs/guides/hand-management.md) | When your hands are full, choose what to stow, put away, drop or hold in one hand. Patchwork then finishes your draw or grip change. |
+| [Alchemist Vial Reminder](docs/guides/alchemist-vial-reminder.md) | Whispers how many Versatile Vials you can replenish outside combat. Click **Refill** on your newest reminder to add exactly that many. |
 | [Spellcasting Information Icons](docs/guides/spellcasting.md#spellcasting-information-icons) | Adds spell indicators on supported interfaces, with an independent preference for each character on each client. |
 | [Spellcasting Lock](docs/guides/spellcasting.md#spellcasting-lock) | Protects supported manual spell editing, deletion, and unpreparation controls while preserving normal casting and automation. |
 | [Session Hero Point Resets](docs/guides/session-hero-points.md#configure-starting-amounts) | Gives included party characters their configured starting points after explicit GM confirmation, with optional Hero Action card discarding. |
@@ -38,8 +44,10 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 ## Requirements and Compatibility
 
 - **Required:** Foundry VTT generation 14 and the Pathfinder 2e system. No other module
-  is required for Patchwork's core features. Verified with Foundry VTT **14.371**
-  and Pathfinder 2e **8.7.2**.
+  is required for Patchwork's core features. Patchwork 1.1.4 was tested
+  with Foundry VTT **14.371** and Pathfinder 2e **8.7.2**. Initial playtests
+  of 1.2.0 covered Hand Management and the Alchemist Vial Reminder,
+  including refills from chat.
 - **Optional:** About Face with libWrapper for flip improvements; Dice So Nice for
   covered 3D initiative presentation; Unified Spellbook and PF2e HUD for supported
   spell displays, and PF2e Toolbelt for Hero Action discarding. Rage Artwork also
@@ -82,6 +90,18 @@ Multiple Hero Point rerolls and receipts start enabled. Saved choices take prece
 - **Hero Points → Show Hero Point Reroll Receipts** lets you hover over each
   **H** or focus it with Tab to read the previous, rerolled and kept totals.
   The GM can turn either setting off independently.
+- **Combat & Movement → Hand Management** lets the GM enable PF2e hand
+  limits. It starts off. Under **Hand Management Display**, choose a
+  private **Chat** card (default) or **Dialog**. **Ignore once** skips
+  the limit for one draw or grip change.
+- **Combat & Movement → Alchemist Vial Reminder** starts off. Enable it
+  as GM to whisper alchemists how many vials they can add for each
+  10 minutes of world time outside combat. Players can click **Refill**
+  on the newest reminder for their character or use the character sheet.
+  A confirmed button refill removes that whisper from chat for everyone
+  who received it.
+  To receive a read-only copy as the active GM, enable
+  **Also Whisper Vial Reminders to the GM**.
 - Configure day/night music under **Scene Configuration → Miscellaneous → Audio**.
 - Use the paired **Spellcasting Locked/Unlocked** and **Spellcasting Icons
   Enabled/Disabled** buttons on supported character/preparation interfaces.
@@ -118,6 +138,8 @@ Start with the [documentation index](docs/README.md), or go directly to a guide:
 - [Scene Audio](docs/guides/scene-audio.md)
 - [Spellcasting](docs/guides/spellcasting.md)
 - [Hero Points](docs/guides/session-hero-points.md)
+- [Hand Management](docs/guides/hand-management.md)
+- [Alchemist Vial Reminder](docs/guides/alchemist-vial-reminder.md)
 - [Token Movement History](docs/guides/token-movement-history.md)
 
 See the [changelog](CHANGELOG.md) for release notes.

@@ -16,5 +16,7 @@ export const FEATURES = Object.freeze([
   { id: "rage-artwork", scope: "actor", priority: "P2", status: "implemented" },
   { id: "repeat-hero-point-rerolls", scope: "world", priority: "P2", status: "implemented" },
   { id: "hide-free-rerolls", scope: "client", priority: "P2", status: "implemented" },
-  { id: "hero-point-reroll-receipts", scope: "world", priority: "P2", status: "implemented" }
+  { id: "hero-point-reroll-receipts", scope: "world", priority: "P2", status: "implemented" },
+  { id: "hand-management", scope: "world", priority: "P2", status: "implemented" },
+  { id: "alchemist-vial-reminder", scope: "world", priority: "P2", status: "implemented" }
 ].map((feature) => Object.freeze(feature)));

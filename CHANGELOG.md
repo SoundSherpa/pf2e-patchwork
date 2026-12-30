@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.2.0
+
+### Hand Management
+
+- Added optional **Hand Management**. The GM can enable it to use each character’s PF2e hand count.
+- When your hands are full, stow, put away, drop or change your grip on held items to complete a draw automatically. **Ignore once** skips the limit for that action.
+- Choose a private **Chat** card (default) or **Dialog**. If chat is hidden, the dialog keeps your selections.
+- New items that won’t fit in your hands stay in inventory as worn, with a warning.
+
+### Alchemist Vial Reminder
+
+- Added an optional private reminder that tells alchemists how many Versatile Vials they can replenish. It combines time jumps, skips full characters and avoids repeating an unchanged reminder while it’s last in chat.
+- Vial reminders now go only to players by default. Enable **Also Whisper Vial Reminders to the GM** to include the active GM.
+- Players can refill the offered Versatile Vials directly from their latest reminder. Each button works once and expires when the vial count changes, including manual refills.
+- Refilling Versatile Vials from chat now removes the used reminder and its GM copy after PF2e confirms the refill. Manual refills leave the card in chat with the button removed.
+
 ## v1.1.4
 
 ### Hero Point rerolls

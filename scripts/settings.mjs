@@ -29,7 +29,8 @@ export function registerSettings(settings) {
 // Keep the native rows intact so permissions, search and form submission stay native.
 const SECTIONS = [
   ["HeroPoints", "medal", ["sessionHeroPoints", "sessionHeroPointAutomation", "defaultSessionHeroPoints", "repeatHeroPointRerolls", "showHeroPointReceipts"]],
-  ["Combat", "dice-d20", ["hideGMTargetIndicators", "silentGMInitiative", "tokenMovementReset", "tokenMovementAccess"]],
+  ["Combat", "dice-d20", ["hideGMTargetIndicators", "silentGMInitiative", "tokenMovementReset", "tokenMovementAccess",
+    "handManagement", "handManagementDisplay", "alchemistVialReminder", "alchemistVialReminderGM"]],
   ["Appearance", "mask", ["rageArtwork", "aboutFaceAnimationImprovements", "aboutFaceFlipDuration"]],
   ["Audio", "music", ["automaticDayNightPlaylists"]],
   ["Interface", "comments", ["pauseBannerPosition", "chatToolbarLayout", "chatToolbarIconSize", "chatToolbarSpacing", "hideFreeRerolls"]],

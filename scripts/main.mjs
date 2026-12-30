@@ -21,9 +21,12 @@ import { createTokenMovement, registerTokenMovementSettings } from "./features/t
 import { createTokenMovementUI } from "./features/token-movement-ui.mjs";
 import { registerRageSetting } from "./features/rage-config.mjs";
 import { createRageArtwork } from "./features/rage-artwork.mjs";
+import { createHandManagement, registerHandManagementSetting } from "./features/hand-management.mjs";
+import { createVialReminder, registerVialReminderSetting } from "./features/alchemist-vial-reminder.mjs";
 
 export function initialize(game, logger = console, onTargetSettingChange, onDayNightChange,
-  onPausePositionChange, onChatToolbarChange, onAboutFaceChange, onSpellInformationChange, onSpellIconPreferencesChange, heroUI, movementUI, rage, receipts) {
+  onPausePositionChange, onChatToolbarChange, onAboutFaceChange, onSpellInformationChange, onSpellIconPreferencesChange,
+  heroUI, movementUI, rage, receipts, hands, vials) {
   const module = game.modules.get(MODULE_ID);
   if (!module) return false;
   const generation = Number(game.release?.generation);
@@ -38,6 +41,8 @@ export function initialize(game, logger = console, onTargetSettingChange, onDayN
   registerGMTargetSettings(game.settings, onTargetSettingChange);
   registerSilentInitiativeSetting(game.settings);
   registerTokenMovementSettings(game.settings, movementUI?.sync);
+  registerHandManagementSetting(game.settings, hands?.sync);
+  registerVialReminderSetting(game.settings, vials?.sync);
   registerRageSetting(game.settings, rage?.sync);
   registerAboutFaceSettings(game.settings, onAboutFaceChange);
   registerDayNightSettings(game.settings, onDayNightChange);
@@ -87,6 +92,8 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
   const movementUI = createTokenMovementUI({ hooks, getGame, getCanvas, service: movement });
   const rage = createRageArtwork({ hooks, getGame, getCanvas });
   const receipts = createHeroPointReceipts({ hooks, getGame });
+  const hands = createHandManagement({ hooks, getGame });
+  const vials = createVialReminder({ hooks, getGame });
   let removeSettingsSections, removeRepeatRerolls;
   let cleaned = false;
   const init = hooks.once("init", () => initialize(getGame(), logger, targets.sync, () => {
@@ -96,11 +103,12 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     spellInformation.sync(); spellbook.sync();
   }, actors => {
     for (const uuid of actors) { spellInformation.sync(uuid); spellbook.sync(uuid); }
-  }, heroUI, movementUI, rage, receipts));
+  }, heroUI, movementUI, rage, receipts, hands, vials));
   // Chat history can render before ready. Listen after world settings load.
   const setup = hooks.once("setup", () => {
     if (!getGame().modules.get(MODULE_ID)?.api) return;
     removeRepeatRerolls = registerRepeatRerolls(hooks, getGame);
+    hands.start();
     receipts.start();
     rage.start();
   });
@@ -114,6 +122,7 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
       heroUI.start();
       movementUI.start();
       rage.start();
+      vials.start();
     }
     if (api && game.settings.get(MODULE_ID, "debug")) {
       logger.debug("PF2e Patchwork |", api.getDiagnostics());
@@ -128,6 +137,8 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     hooks.off("ready", ready);
     removeSettingsSections?.();
     removeRepeatRerolls?.();
+    vials.stop();
+    hands.stop();
     receipts.stop();
     targets.destroy();
     sceneUI.stop();

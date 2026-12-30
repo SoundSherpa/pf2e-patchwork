@@ -50,9 +50,19 @@ structures; use the matching feature guide before relying on coverage.
    the world setting under **Token Appearance** and saves. Then open the
    character's **Prototype Token → Appearance → Rage Artwork**, check
    **Enable Rage Artwork**, choose a **Rage Token Image**, and save.
-4. Client preferences under **Interface & Chat** apply independently on each
+4. For [Hand Management](hand-management.md), the GM turns on the rule
+   under **Combat & Movement**. In the same section, each player and GM
+   can set **Hand Management Display** to **Chat** or **Dialog**.
+5. For [Alchemist Vial Reminder](alchemist-vial-reminder.md), the GM
+   turns it on under **Combat & Movement**. It starts off. After each
+   complete 10 minutes of world time outside combat, check your newest
+   whisper. Click **Refill** to add the number shown or use your character
+   sheet. Enable **Also Whisper Vial Reminders to the GM** to send the
+   active GM a read-only copy. A successful button refill removes the
+   whisper from both chats.
+6. Client preferences under **Interface & Chat** apply independently on each
    browser. Find **Log Startup Diagnostics** under **Diagnostics**.
-5. Save settings, then use the feature's normal interface. Special locations are
+7. Save settings, then use the feature's normal interface. Special locations are
    linked from the [documentation index](../README.md).
 
 Spell icons use a character/client button rather than a visible module-setting
@@ -68,6 +78,19 @@ in the Playlists sidebar. None of these requires a new global setting.
 - **Missing controls:** confirm the feature is enabled, the user has native
   permission, and the interface matches a documented supported surface. Movement
   History also requires a participating token in a started encounter.
+- **Hands full:** look above the chat input for your private card. If chat
+  is hidden, use the dialog. Items created directly into full hands stay
+  in your inventory as **Worn**. Free a hand and draw the same item.
+- **Missing vial reminder.** Check that the player is online, owns the
+  character and can send whispers. To see a copy as the active GM, check
+  both vial settings. A full pool, combat or an unchanged reminder still
+  last in chat can explain the silence. See
+  [who gets a whisper](alchemist-vial-reminder.md#who-gets-a-whisper).
+- **Missing Refill button.** Check the [newest reminder for your character](alchemist-vial-reminder.md#refill-from-chat)
+  in this session. A reload, combat or a change to the vial supply ends
+  the offer. Only one player gets the button for a shared character.
+  A reminder sent by the GM because of restricted player whisper
+  permissions is read-only.
 - **Missing optional integration:** check its module is active and its version/API
   matches the documented contract. Normal Hero Point updates do not require Toolbelt.
 - **Unexpected playlist playback:** check native Scene Playlist assignments and

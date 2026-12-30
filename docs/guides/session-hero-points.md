@@ -1,6 +1,88 @@
-# Session Hero Points
+# Hero Points
 
 [Documentation](../README.md) · [Getting Started](getting-started.md)
+
+## Multiple Hero Point rerolls
+
+This house rule and reroll receipts start enabled. Each uses a separate
+world setting. An existing world keeps any saved choice, including off.
+Neither setting enables session resets or Hero Action cards.
+
+1. As GM, confirm **Configure Settings → PF2e Patchwork → Hero Points → Allow
+   Multiple Hero Point Rerolls** is checked.
+2. Right-click a check in chat and choose **Reroll using a Hero Point**.
+3. PF2e replaces the chat card on each reroll. Right-click the newest card
+   and choose **Reroll with Another Hero Point**. If the original wins under
+   a keep-highest rule, PF2e may offer **Reroll using a Hero Point** again.
+   Both paid actions have an **H** icon. Each costs one point, even when
+   the earlier result wins. A familiar uses its master's points.
+
+PF2e's three dice icons offer **Reroll and keep the new result**, **Reroll
+and keep the lower result** and **Reroll and keep the higher result**. All
+three are free. Choosing one ends eligibility for Patchwork's paid repeat.
+To simplify your menu, enable [Hide Free Reroll Options](interface-and-presentation.md#hide-free-reroll-options)
+under **Interface & Chat**.
+
+PF2e keeps the newest result by default. To keep the best total instead,
+use one of these settings if you have the corresponding module. No extra
+Patchwork setting is needed.
+
+- **PF2e Workbench → Manage House Rules Settings → Variant Hero Point house
+  rules → Use highest roll**. Reload when prompted.
+- **PF2e Reroll Settings → Default Reroll Mode → Keep Higher Result**.
+- **Outrider's Hero Points → Reroll Rules → Keep the better total**.
+
+With keep-highest enabled, rolling 12, then 18, then 7 leaves you with 18.
+If you started with three points and used the **H** action twice, you
+should have one left unless a separate rule refunds a point.
+
+The same steps work for PF2e attacks, skill checks, saving throws,
+Perception, flat checks, counteract checks, initiative and other standard
+checks. This includes spell attacks and actions such as Demoralize.
+Use the check's chat card. A separate module's inline save button may
+handle rerolls itself.
+
+The extra action requires a visible single-d20 check, permission to replace
+the message and spend the character's points, and at least one point left.
+It stays hidden for free or Mythic rerolls, checks that roll two d20s and
+keep one, private Treat Wounds macro checks and rolls whose audience would
+change. Some saves identified by other modules may also be unavailable.
+
+Combat Conductor is optional. If it only recorded the targets of an
+ordinary check, you can reroll as usual. When it manages a spell attack,
+save or bomb attack, it must approve the repeat, even if the bomb has
+no secondary targets. Finish rerolling before rolling damage.
+
+Use the current encounter's card for initiative. On PF2e 8.7.2, check the
+tracker after each reroll. It can show a discarded total even when chat kept
+the higher one. Patchwork warns the person rerolling when it detects this
+on a repeat. The first native reroll and modules that delay rerolls can
+skip the warning. If the totals differ, ask the GM to correct the tracker
+before continuing. Patchwork does not change initiative.
+
+Finish rerolling before applying damage or healing. Rerolls do not undo
+effects. Coordinate with the GM so only one client acts at a time. If
+Patchwork cannot confirm a reroll, check the newest card and your remaining
+points. For a managed check, have the GM verify the target and kept result
+before anyone spends another point or applies damage.
+
+## Hero Point reroll receipts
+
+**PF2e Patchwork → Hero Points → Show Hero Point Reroll Receipts** starts
+enabled. The GM can change it independently of the multiple reroll rule.
+Reload when prompted.
+
+Hover over an **H** on the latest chat card or focus it with Tab. Each
+receipt shows which point you spent, the previous total, the new roll
+and the total PF2e kept. With Workbench's **Use highest roll**, a reroll
+of 12 against a previous 23 shows **Kept 23**. The next receipt starts
+from 23. You can still read the receipts after spending your last point.
+
+Public receipts stay with the card. For private and initiative rolls,
+earlier totals are available only to viewers who saw them during the
+current session. After reloading, only the latest pair remains available
+on these cards. Older cards may show **Earlier totals unavailable**.
+Free and Mythic Point rerolls keep their normal tooltips.
 
 ## Configure starting amounts
 

@@ -13,5 +13,8 @@ export const FEATURES = Object.freeze([
   { id: "day-night-crossfade", scope: "scene", priority: "P2", status: "deferred" },
   { id: "session-hero-points", scope: "world", priority: "P2", status: "implemented" },
   { id: "token-movement-reset", scope: "world", priority: "P2", status: "implemented" },
-  { id: "rage-artwork", scope: "actor", priority: "P2", status: "implemented" }
+  { id: "rage-artwork", scope: "actor", priority: "P2", status: "implemented" },
+  { id: "repeat-hero-point-rerolls", scope: "world", priority: "P2", status: "implemented" },
+  { id: "hide-free-rerolls", scope: "client", priority: "P2", status: "implemented" },
+  { id: "hero-point-reroll-receipts", scope: "world", priority: "P2", status: "implemented" }
 ].map((feature) => Object.freeze(feature)));

@@ -76,6 +76,10 @@
         "Name": "Chat Toolbar Spacing (px)",
         "Hint": "Adjust the space between chat toolbar buttons, from 0 to 8 pixels. Only applies when using Custom layout."
       },
+      "HideFreeRerolls": {
+        "Name": "Hide Free Reroll Options",
+        "Hint": "Hide PF2e’s free rerolls that keep the new, lower or higher result in your chat menu. Hero Point and Mythic Point rerolls stay available when eligible."
+      },
       "default": "Default (Foundry)",
       "compact": "Compact",
       "custom": "Custom"
@@ -170,6 +174,19 @@
       }
     },
     "HeroPoints": {
+      "Repeat": "Allow Multiple Hero Point Rerolls",
+      "RepeatHint": "Right-click a Hero Point reroll in chat to spend another point. PF2e keeps the newest result by default. Compatible house rules such as keeping the higher roll also apply. Linked checks require compatible Combat Conductor support.",
+      "RerollAgain": "Reroll with Another Hero Point",
+      "Receipts": "Show Hero Point Reroll Receipts",
+      "ReceiptsHint": "Hover over each H icon in chat to see the previous, new and kept totals. Earlier private results are available only during the current session.",
+      "ReceiptTitle": "Hero Point {number} of {count}",
+      "PreviousTotal": "Previous total",
+      "RerolledTotal": "Reroll",
+      "KeptTotal": "Kept",
+      "NoReceipt": "Earlier totals unavailable",
+      "InitiativeMismatch": "The combat tracker shows the discarded roll. Ask the GM to check initiative against the kept chat result before rerolling again.",
+      "RerollStale": "This check is no longer available for a reroll. Check the latest chat card and remaining Hero Points.",
+      "RerollUncertain": "The reroll could not be confirmed. Check chat and remaining Hero Points before trying again.",
       "Enable": "Session Hero Points — Enable Resets",
       "EnableHint": "Allow the GM to reset the party's Hero Points to configured starting amounts. Resets happen only when the GM confirms them, never automatically.",
       "Default": "Session Hero Points — Default Amount",

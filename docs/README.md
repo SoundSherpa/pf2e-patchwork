@@ -11,7 +11,7 @@ Start with Getting Started, then choose a feature.
 | [Interface and Presentation](guides/interface-and-presentation.md) | Settings categories, GM target hiding, pause positioning, chat toolbar layouts, About Face flips, Silent GM Initiative, and diagnostics. |
 | [Scene Audio](guides/scene-audio.md) | Scene darkness/playlists, assignment conflicts, native fades, and copying playing tracks. |
 | [Spellcasting](guides/spellcasting.md) | Character/client icon preferences, actor locks, supported surfaces, and preparation/automation limits. |
-| [Session Hero Points](guides/session-hero-points.md) | Saved amounts/inclusion, confirmed resets, optional discard-only cards, macro entry point, and recovery. |
+| [Hero Points](guides/session-hero-points.md) | Paid and free rerolls, H icon receipts, chat menu preferences, starting amounts, confirmed resets, optional card discards, macro entry point and recovery. |
 | [Token Movement History](guides/token-movement-history.md) | Left combat HUD, distance Reset, immediate whole-recording Undo, permissions, and outside-combat APIs. |
 
 See the [changelog](../CHANGELOG.md) for release notes.

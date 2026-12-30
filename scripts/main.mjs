@@ -1,6 +1,6 @@
 import { MODULE_ID, VERSION } from "./constants.mjs";
 import { FEATURES } from "./features/catalog.mjs";
-import { registerSettings, registerSettingsSections } from "./settings.mjs";
+import { registerReceiptSetting, registerSettings, registerSettingsSections } from "./settings.mjs";
 import { createGMTargetIndicators, registerGMTargetSettings } from "./features/gm-target-indicators.mjs";
 import { createDayNightPlaylists, registerDayNightSettings } from "./features/day-night-playlists.mjs";
 import { createPauseBannerPosition, registerPausePositionSetting } from "./features/pause-banner-position.mjs";
@@ -14,6 +14,8 @@ import { createSpellInformationUI } from "./features/spell-information-ui.mjs";
 import { createSpellbookLock } from "./features/spellbook-lock.mjs";
 import { registerSpellIconPreferences } from "./features/spell-icon-preferences.mjs";
 import { createSessionHeroPoints, registerHeroPointSettings } from "./features/session-hero-points.mjs";
+import { registerRepeatRerolls, registerRepeatRerollSetting } from "./features/repeat-hero-point-rerolls.mjs";
+import { createHeroPointReceipts } from "./features/hero-point-receipts.mjs";
 import { createSessionHeroPointUI } from "./features/session-hero-points-ui.mjs";
 import { createTokenMovement, registerTokenMovementSettings } from "./features/token-movement.mjs";
 import { createTokenMovementUI } from "./features/token-movement-ui.mjs";
@@ -21,7 +23,7 @@ import { registerRageSetting } from "./features/rage-config.mjs";
 import { createRageArtwork } from "./features/rage-artwork.mjs";
 
 export function initialize(game, logger = console, onTargetSettingChange, onDayNightChange,
-  onPausePositionChange, onChatToolbarChange, onAboutFaceChange, onSpellInformationChange, onSpellIconPreferencesChange, heroUI, movementUI, rage) {
+  onPausePositionChange, onChatToolbarChange, onAboutFaceChange, onSpellInformationChange, onSpellIconPreferencesChange, heroUI, movementUI, rage, receipts) {
   const module = game.modules.get(MODULE_ID);
   if (!module) return false;
   const generation = Number(game.release?.generation);
@@ -31,6 +33,8 @@ export function initialize(game, logger = console, onTargetSettingChange, onDayN
   }
   // Native settings menus render first; put Hero Point fields directly after them.
   registerHeroPointSettings(game.settings, heroUI?.getMenuType());
+  registerRepeatRerollSetting(game.settings);
+  registerReceiptSetting(game.settings, receipts?.sync);
   registerGMTargetSettings(game.settings, onTargetSettingChange);
   registerSilentInitiativeSetting(game.settings);
   registerTokenMovementSettings(game.settings, movementUI?.sync);
@@ -82,7 +86,8 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
   const movement = createTokenMovement({ getGame, getCanvas });
   const movementUI = createTokenMovementUI({ hooks, getGame, getCanvas, service: movement });
   const rage = createRageArtwork({ hooks, getGame, getCanvas });
-  let removeSettingsSections;
+  const receipts = createHeroPointReceipts({ hooks, getGame });
+  let removeSettingsSections, removeRepeatRerolls;
   let cleaned = false;
   const init = hooks.once("init", () => initialize(getGame(), logger, targets.sync, () => {
     sceneUI.refresh();
@@ -91,10 +96,13 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     spellInformation.sync(); spellbook.sync();
   }, actors => {
     for (const uuid of actors) { spellInformation.sync(uuid); spellbook.sync(uuid); }
-  }, heroUI, movementUI, rage));
+  }, heroUI, movementUI, rage, receipts));
   // Chat history can render before ready. Listen after world settings load.
   const setup = hooks.once("setup", () => {
-    if (getGame().modules.get(MODULE_ID)?.api) rage.start();
+    if (!getGame().modules.get(MODULE_ID)?.api) return;
+    removeRepeatRerolls = registerRepeatRerolls(hooks, getGame);
+    receipts.start();
+    rage.start();
   });
   const ready = hooks.once("ready", () => {
     const game = getGame();
@@ -119,6 +127,8 @@ export function registerLifecycle(hooks, getGame = () => globalThis.game, logger
     hooks.off("setup", setup);
     hooks.off("ready", ready);
     removeSettingsSections?.();
+    removeRepeatRerolls?.();
+    receipts.stop();
     targets.destroy();
     sceneUI.stop();
     pause.stop();

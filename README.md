@@ -24,12 +24,15 @@ reducing repetitive manual tasks. Choose the features that suit your table.
 | [Save Playing Tracks](docs/guides/scene-audio.md#save-playing-tracks) | Copies selected playing playlist tracks into a new or existing playlist without interrupting playback. |
 | [Pause Banner Position](docs/guides/interface-and-presentation.md#pause-banner-position) | Lets each client choose Default, Top, Center, or Bottom positioning. |
 | [Chat Toolbar Appearance](docs/guides/interface-and-presentation.md#chat-toolbar-appearance) | Offers Default, Compact, or Custom chat toolbar layout, icon size, and spacing. |
+| [Hide Free Reroll Options](docs/guides/interface-and-presentation.md#hide-free-reroll-options) | Hide the three free PF2e rerolls in your own chat menu while keeping eligible Hero Point and Mythic Point actions. |
 | [Rage Artwork](#rage-artwork) | Automatically swaps a character's token image when Rage starts and restores the usual image when Rage ends. You can also change the character portrait and chat avatar. |
 | [About Face Animation Improvements](docs/guides/interface-and-presentation.md#about-face-animation-improvements) | Improves supported horizontal token flips when About Face and libWrapper are installed. |
 | [Silent GM Initiative](docs/guides/interface-and-presentation.md#silent-gm-initiative) | Controls covered GM-rolled initiative chat cards, Dice So Nice presentation, and related notifications without changing initiative values or turn order. |
 | [Spellcasting Information Icons](docs/guides/spellcasting.md#spellcasting-information-icons) | Adds spell indicators on supported interfaces, with an independent preference for each character on each client. |
 | [Spellcasting Lock](docs/guides/spellcasting.md#spellcasting-lock) | Protects supported manual spell editing, deletion, and unpreparation controls while preserving normal casting and automation. |
-| [Session Hero Point Resets](docs/guides/session-hero-points.md) | Gives included party characters their configured starting points after explicit GM confirmation, with optional Hero Action card discarding. |
+| [Session Hero Point Resets](docs/guides/session-hero-points.md#configure-starting-amounts) | Gives included party characters their configured starting points after explicit GM confirmation, with optional Hero Action card discarding. |
+| [Multiple Hero Point Rerolls](docs/guides/session-hero-points.md#multiple-hero-point-rerolls) | Spend another Hero Point on the same eligible check. PF2e keeps the newest result by default and honors compatible keep-highest house rules. |
+| [Hero Point Reroll Receipts](docs/guides/session-hero-points.md#hero-point-reroll-receipts) | Hover over each H in chat to see the previous total, the new roll and the total kept for that spend. |
 | [Token Movement History](docs/guides/token-movement-history.md) | Adds left-side combat Token HUD controls to reset recorded distance or immediately undo the entire recorded movement. |
 
 ## Requirements and Compatibility
@@ -67,11 +70,18 @@ installation and updates. GitHub source archives are not Foundry module installe
 ## Configuration
 
 Open **Game Settings → Configure Settings → PF2e Patchwork**. A GM controls world
-features and access policies; client settings apply to the current browser/client.
-Enable the features you want to use; opt-in world features start disabled.
+features and access policies. Client settings apply to the current browser.
+Multiple Hero Point rerolls and receipts start enabled. Saved choices take precedence.
 
 - **Session Hero Points — Configure…** opens saved character settings. The Party
   Sheet button runs a separate, confirmed reset.
+- **Hero Points → Allow Multiple Hero Point Rerolls** lets you spend again. After
+  the first Hero Point reroll, right-click the newest card and choose the
+  action with the **H** icon. The three **Reroll and keep…** choices cost
+  no points. Linked checks require compatible Combat Conductor support.
+- **Hero Points → Show Hero Point Reroll Receipts** lets you hover over each
+  **H** or focus it with Tab to read the previous, rerolled and kept totals.
+  The GM can turn either setting off independently.
 - Configure day/night music under **Scene Configuration → Miscellaneous → Audio**.
 - Use the paired **Spellcasting Locked/Unlocked** and **Spellcasting Icons
   Enabled/Disabled** buttons on supported character/preparation interfaces.
@@ -107,7 +117,7 @@ Start with the [documentation index](docs/README.md), or go directly to a guide:
 - [Interface and Presentation](docs/guides/interface-and-presentation.md)
 - [Scene Audio](docs/guides/scene-audio.md)
 - [Spellcasting](docs/guides/spellcasting.md)
-- [Session Hero Points](docs/guides/session-hero-points.md)
+- [Hero Points](docs/guides/session-hero-points.md)
 - [Token Movement History](docs/guides/token-movement-history.md)
 
 See the [changelog](CHANGELOG.md) for release notes.

@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.1.4
+
+### Hero Point rerolls
+
+- Spend another Hero Point on the same eligible check. Right-click the newest chat card and choose **Reroll with Another Hero Point**. Each paid reroll costs one point. PF2e keeps the newest result by default and respects compatible house rules such as PF2e Workbench’s **Use highest roll**.
+- Hover over an **H** on the chat card or focus it with Tab to see the previous total, the new roll and the result kept for that point.
+- Multiple rerolls and receipts start enabled. The GM can turn either off under **Hero Points**. Existing world settings are preserved.
+- To hide PF2e’s three free reroll choices in your own chat menu, enable **Interface & Chat → Hide Free Reroll Options**. This starts off for each user.
+- Patchwork warns you if it detects that a repeat reroll left the wrong initiative total in the tracker. Ask the GM to check the tracker against the kept result.
+
+### Settings
+
+Section headings now sit between Foundry’s settings cards. They disappear while you search and return when you clear the search.
+
+### Optional Combat Conductor integration
+
+Combat Conductor is optional. In version 0.18.11, a spell such as Fireball can lose its link to a saving throw after PF2e’s first Hero Point reroll. If you see **Native save unavailable** or a reroll warning, have the GM check the kept result and remaining Hero Points before spending another point or applying damage. Repeat rerolls on managed attacks, saves and bombs still need live verification.
+
 ## v1.1.3
 
 This update brings together all changes since v1.0.0. You can update directly from v1.0.0.

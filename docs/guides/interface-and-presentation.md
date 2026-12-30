@@ -5,10 +5,12 @@
 Find the settings below in **Game Settings → Configure Settings → PF2e Patchwork**.
 Settings are grouped under **Hero Points**, **Combat & Movement**, **Token Appearance**,
 **Scene Audio**, **Interface & Chat**, and **Diagnostics**. Each section stays
-expanded. A heading appears only when at least one setting in that section is
-available to you and matches the current filter.
+expanded. Headings appear above the settings available to you. While you
+search, Foundry shows the matching settings without section headings.
+Clear the search box to restore the headings.
 
-GM-controlled world features start disabled. Client layout defaults preserve Foundry.
+[Multiple Hero Point rerolls and receipts](session-hero-points.md#multiple-hero-point-rerolls)
+start enabled. The GM can turn either off. Client layout defaults preserve Foundry.
 
 ## Hide GM Target Indicators
 
@@ -40,6 +42,17 @@ Patchwork to position the banner. Additional theme combinations are not guarante
 Compact uses smaller icons and spacing. Only the native chat toolbar is styled;
 message cards, editor formatting, and separate language/dice widgets retain their
 behavior. Other modules' control visibility is preserved.
+
+## Hide Free Reroll Options
+
+Enable **Interface & Chat → Hide Free Reroll Options** and reopen the chat
+menu. This hides PF2e's three free actions that keep the new, lower or
+higher result. Turn it off to restore the normal menu. It starts off and
+applies only to your client, including checks with no points available.
+
+Hero Point and Mythic Point actions keep their usual costs and eligibility.
+The GM controls [multiple Hero Point rerolls](session-hero-points.md#multiple-hero-point-rerolls)
+separately. This preference leaves other modules' separate dialogs alone.
 
 ## Rage Artwork
 

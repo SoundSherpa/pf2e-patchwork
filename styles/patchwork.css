@@ -236,26 +236,65 @@ header.message-header > .portrait > img[data-patchwork-rage] {
 }
 
 /* Only Patchwork's headings in Configure Settings. Keep native theme typography. */
-h3[data-patchwork-section] {
+.pf2epw-settings-heading {
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  gap: 0.45em;
-  margin: 1em 0 0.55em;
+  gap: .55rem;
+  margin: 1rem 0 .4rem;
   padding: 0;
   border: 0;
-  color: var(--color-text-primary, inherit);
-  font-size: var(--font-size-22, 1.375rem);
-  line-height: 1.2;
+  color: inherit;
+  font: 700 1.25rem/1.25 var(--font-primary, sans-serif);
   overflow-wrap: anywhere;
   text-align: center;
+  text-wrap: balance;
 }
-h3[data-patchwork-section]::before,
-h3[data-patchwork-section]::after {
+.pf2epw-settings-heading::before,
+.pf2epw-settings-heading::after {
   content: "";
-  flex: 1 1 1em;
+  flex: 1;
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--color-border-highlight, #c58c41));
+  background: linear-gradient(to right, transparent, var(--color-warm-2, #c68d45));
 }
-h3[data-patchwork-section]::after { transform: scaleX(-1); }
+.pf2epw-settings-heading::after { transform: scaleX(-1); }
+.pf2epw-settings-heading > i { margin: 0; }
+
+/* Let Foundry show just the matching settings during a search. */
+#settings-config:has(input[type="search"][placeholder]:not(:placeholder-shown)) .pf2epw-settings-heading,
+.pf2epw-settings-heading:has(+ :is(.hidden, [hidden], [style*="display: none"])) {
+  display: none;
+}
+
+/* Preserve PF2e's floated H icons and their native size. */
+.flavor-text .reroll-indicator.pf2epw-receipt-icon {
+  cursor: help;
+  pointer-events: auto;
+}
+.flavor-text .pf2epw-receipt-icon:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.pf2epw-receipt {
+  min-width: 10rem;
+  text-align: start;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.pf2epw-receipt > strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.pf2epw-receipt > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.pf2epw-receipt > div:last-child:not(:only-of-type) {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid currentColor;
+  font-weight: bold;
+}

@@ -23,7 +23,7 @@ The module ID is `pf2e-patchwork-qol`. Preserve that folder name and its setting
 ## Compatibility
 
 Patchwork requires **Foundry VTT generation 14** and **Pathfinder 2e**. Version
-1.1.3 was verified with Foundry VTT **14.371** and Pathfinder 2e **8.7.2**.
+1.1.4 was tested with Foundry VTT **14.371** and Pathfinder 2e **8.7.2**.
 
 | Optional module | Integration boundary |
 | --- | --- |
@@ -42,7 +42,8 @@ structures; use the matching feature guide before relying on coverage.
 ## Finding settings
 
 1. Open **Game Settings → Configure Settings → PF2e Patchwork**.
-   The six sections stay expanded. Search and permissions hide empty sections.
+   The sections stay expanded. You see only groups with settings available
+   to you. Search hides the headings until you clear the search box.
 2. As GM, open **Hero Points → Session Hero Points — Configure…** to save
    character preferences. Run confirmed resets from the Party Sheet.
 3. For [Rage Artwork](interface-and-presentation.md#rage-artwork), the GM enables

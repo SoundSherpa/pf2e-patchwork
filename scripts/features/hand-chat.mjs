@@ -80,7 +80,15 @@ export async function showHandCard({ hooks, panel, buttons, bindApply, title, ch
   }
   // Foundry can replace or adopt the input when the sidebar or popout changes.
   // Reattach this card only. Never scan messages or replace native controls.
-  const sync = () => queueMicrotask(place);
+  let queued = false;
+  const sync = () => {
+    if (queued || signal.aborted) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      place();
+    });
+  };
   try {
     place();
     for (const event of ["renderChatInput", "renderChatLog", "closeChatLog", "collapseSidebar"]) {

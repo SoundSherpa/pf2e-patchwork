@@ -31,7 +31,7 @@ export function createTokenMovementUI({ hooks, service, getGame = () => globalTh
     item.app.object?.document === item.doc && getCanvas()?.hud?.token === item.app && inCombat(item.doc);
 
   function position(item) {
-    if (!current(item) || item.app.activePalette !== PALETTE) return;
+    if (item.app.activePalette !== PALETTE || !current(item)) return;
     const { menu, root, button } = item;
     menu.style.left = "0px"; menu.style.top = "0px";
     let bounds = menu.getBoundingClientRect();

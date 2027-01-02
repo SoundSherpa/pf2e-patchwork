@@ -1,15 +1,19 @@
 import { MODULE_ID } from "../constants.mjs";
+import { liveElements } from "../live-elements.mjs";
 
 const ICON = "i.reroll-indicator.fa-circle-h";
 const MARK = "data-pf2epw-receipt";
 const CLASS = "pf2epw-receipt-icon";
+const CARD = "data-pf2epw-receipts";
+const NATIVE = "data-pf2epw-native-tooltip";
+const ATTRS = ["inert", "aria-hidden", "aria-label", "role", "tabindex", "data-tooltip", "data-tooltip-html"];
 
 // Only a chain of paid Hero Point rerolls can be numbered unambiguously.
 // Workbench can keep the original CheckRoll, so use the message's history.
 function countSpends(message) {
-  const context = message.flags?.pf2e?.context;
-  if (!message.isCheckRoll || !context?.isReroll || !Array.isArray(context.options) ||
-      message.rolls?.length !== 1 || !Number.isSafeInteger(message.rolls[0].total)) return 0;
+  const context = message?.flags?.pf2e?.context;
+  if (!context?.isReroll || !Array.isArray(context.options) || !message.isCheckRoll ||
+      message.rolls?.length !== 1 || !Number.isSafeInteger(message.rolls[0]?.total)) return 0;
   let paid = 0, rerolls = 0;
   for (const tag of context.options) {
     if (typeof tag !== "string") return 0;
@@ -119,19 +123,21 @@ function tooltip(doc, i18n, number, count, row) {
 }
 
 export function createHeroPointReceipts({ hooks, getGame }) {
-  const local = new Map(), originals = new WeakMap();
+  const local = new Map(), cards = new WeakMap(), owners = new WeakMap();
+  const views = liveElements();
   let registrations = [];
   const enabled = () => getGame().settings.get(MODULE_ID, "showHeroPointReceipts") === true;
   function focus({ currentTarget }) {
     getGame().tooltip?.activate(currentTarget, { html: currentTarget.dataset.tooltipHtml });
   }
   function blur({ currentTarget }) {
-    const manager = getGame().tooltip;
+    const manager = getGame()?.tooltip;
     if (manager?.element === currentTarget) manager.deactivate();
   }
-  function restore(icon) {
-    const saved = originals.get(icon);
-    if (!saved) return;
+  function restore(entry) {
+    const { icon, saved } = entry;
+    if (owners.get(icon) !== entry) return;
+    owners.delete(icon);
     blur({ currentTarget: icon });
     icon.removeEventListener("focus", focus);
     icon.removeEventListener("blur", blur);
@@ -140,11 +146,64 @@ export function createHeroPointReceipts({ hooks, getGame }) {
       if (value === null) icon.removeAttribute(key);
       else icon.setAttribute(key, value);
     }
-    originals.delete(icon);
+    icon.removeAttribute(NATIVE);
   }
-  function decorate(icon, tip) {
-    const keys = ["inert", "aria-hidden", "aria-label", "role", "tabindex", "data-tooltip", "data-tooltip-html"];
-    originals.set(icon, keys.map(key => [key, icon.getAttribute(key)]));
+  // A cloned H has the tooltip HTML but no JS state or listeners. Restore
+  // PF2e's inert icon with its native label, never the copied roll totals.
+  function restoreMovedOrCopied(icon) {
+    const entry = owners.get(icon);
+    if (entry) return restore(entry);
+    blur({ currentTarget: icon });
+    const native = icon.getAttribute(NATIVE);
+    for (const name of ATTRS) icon.removeAttribute(name);
+    icon.removeAttribute(NATIVE);
+    icon.classList.remove(CLASS);
+    icon.inert = true;
+    if (native !== null) icon.setAttribute("data-tooltip", native);
+  }
+  function clear(html, rejected = false) {
+    const entries = cards.get(html);
+    if (!entries && !rejected && !html?.hasAttribute?.(CARD)) return;
+    if (entries) {
+      cards.delete(html);
+      views.delete(html);
+      entries.forEach(restore);
+    }
+    // A popout may adopt only the children, without the original root marker.
+    html.querySelectorAll("i." + CLASS).forEach(restoreMovedOrCopied);
+    html.removeAttribute(CARD);
+  }
+  function track(html, icons) {
+    const prior = cards.get(html);
+    if (prior?.length === icons.length &&
+        prior.every((entry, i) => entry.icon === icons[i] && owners.get(entry.icon) === entry)) return prior;
+    clear(html);
+    const entries = Array.from(icons, icon => {
+      if (owners.has(icon) || icon.classList.contains(CLASS)) restoreMovedOrCopied(icon);
+      const entry = { icon, saved: ATTRS.map(key => [key, icon.getAttribute(key)]) };
+      owners.set(icon, entry);
+      return entry;
+    });
+    cards.set(html, entries);
+    views.add(html);
+    html.setAttribute(CARD, "");
+    return entries;
+  }
+  function decorate(entry, i18n, number, count, row) {
+    const { icon, prior } = entry;
+    if (prior && prior.row?.previous === row?.previous && prior.row?.rolled === row?.rolled &&
+        prior.row?.kept === row?.kept && icon.dataset.tooltipHtml === prior.tip.html &&
+        icon.getAttribute("aria-label") === prior.tip.label && icon.classList.contains(CLASS) &&
+        !icon.inert && icon.tabIndex === 0 && icon.getAttribute("role") === "img" &&
+        !icon.hasAttribute("aria-hidden") && !icon.hasAttribute("data-tooltip")) return;
+    const tip = tooltip(icon.ownerDocument, i18n, number, count, row);
+    if (prior) blur({ currentTarget: icon });
+    else {
+      if (icon.hasAttribute("data-tooltip")) icon.setAttribute(NATIVE, icon.dataset.tooltip);
+      icon.addEventListener("focus", focus);
+      icon.addEventListener("blur", blur);
+    }
+    entry.prior = { row, tip };
     icon.classList.add(CLASS);
     icon.removeAttribute("inert");
     icon.removeAttribute("aria-hidden");
@@ -153,44 +212,55 @@ export function createHeroPointReceipts({ hooks, getGame }) {
     icon.setAttribute("role", "img");
     icon.setAttribute("aria-label", tip.label);
     icon.tabIndex = 0;
-    icon.addEventListener("focus", focus);
-    icon.addEventListener("blur", blur);
   }
-  function render(message, html) {
-    html.querySelectorAll("." + CLASS).forEach(restore);
-    const game = getGame(), count = countSpends(message);
-    if (!count || !enabled() || html.hidden || !canRead(message, game.user)) return;
+  function update(message, html, count) {
+    if (html.hidden || !enabled()) return;
+    const game = getGame();
+    if (!canRead(message, game.user)) return;
     const icons = html.querySelectorAll(".flavor-text .reroll-indicator");
     if (icons.length !== count || ![...icons].every(icon => icon.matches(ICON))) return;
     let row = results(html.querySelector(".message-content"), message.rolls[0].total);
     if (!row) return;
     const publicRoll = isPublic(message);
+    const entries = track(html, icons);
+    const keys = entries.map(({ icon }) => icon.getAttribute(MARK));
     // Keep private history only for the viewer and audience who saw it.
     // Distinct keys can still refer to identical totals on concurrent rolls.
-    const keys = Array.from(icons, icon => icon.getAttribute(MARK));
     const audience = publicRoll ? null : JSON.stringify([game.user.id, message.author?.id, message.blind,
       [...message.whisper].sort()]);
-    const unique = new Set(keys.filter(Boolean)).size === keys.filter(Boolean).length;
+    const present = keys.filter(Boolean);
+    const unique = new Set(present).size === present.length;
     if (!publicRoll && unique && /^[a-zA-Z0-9]{24}$/.test(keys[0])) {
       local.set(keys[0], { audience, row });
       if (local.size > 256) local.delete(local.keys().next().value);
     }
     // Newest first. Stop at any gap rather than invent a history or pick a
     // similar roll by actor, timestamp, or total.
-    for (const [i, icon] of icons.entries()) {
+    for (const [i, entry] of entries.entries()) {
       if (i && row) {
         const saved = unique && local.get(keys[i]);
         const earlier = publicRoll ? decode(keys[i]) : saved?.audience === audience ? saved.row : undefined;
         row = earlier?.kept === row.previous ? earlier : undefined;
       }
-      decorate(icon, tooltip(html.ownerDocument, game.i18n, count - i, count, row));
+      decorate(entry, game.i18n, count - i, count, row);
     }
+    return true;
+  }
+  function render(message, html) {
+    try {
+      const count = countSpends(message);
+      if (!count) return clear(html);
+      if (update(message, html, count)) return;
+    } catch {
+      console.warn("PF2e Patchwork | Hero Point receipt could not be displayed.");
+    }
+    clear(html, true);
   }
   function prepare(message, _data, _options, userId) {
-    if (getGame().user.id !== userId || !enabled()) return;
-    const count = countSpends(message);
-    if (!count) return;
     try {
+      if (getGame().user.id !== userId) return;
+      const count = countSpends(message);
+      if (!count || !enabled()) return;
       stamp(message, count);
     } catch {
       // A cosmetic annotation must never cancel a replacement after a spend.
@@ -204,7 +274,7 @@ export function createHeroPointReceipts({ hooks, getGame }) {
       for (const [name, id] of registrations) hooks.off(name, id);
       registrations = [];
       local.clear();
-      globalThis.document?.querySelectorAll("." + CLASS).forEach(restore);
+      for (const html of views) clear(html);
     } else if (!registrations.length) {
       registrations = [["preCreateChatMessage", hooks.on("preCreateChatMessage", prepare)],
         ["renderChatMessageHTML", hooks.on("renderChatMessageHTML", render)]];

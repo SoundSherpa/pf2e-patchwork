@@ -79,11 +79,13 @@ export function createGMTargetIndicators({ hooks, getGame, getCanvas = () => glo
   }
 
   function present(token) {
+    const empty = token?.targeted?.size === 0;
+    if (empty && !modified.size) return;
     if (!enabled()) {
       if (modified.size) restore();
       return;
     }
-    if (token?.targeted?.size === 0) return;
+    if (empty) return;
     try {
       if (suppressGMTargetPips(token, getGame().user, getCanvas()?.dimensions?.uiScale)) {
         modified.add(token);

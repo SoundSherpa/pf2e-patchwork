@@ -14,6 +14,15 @@ const groupsIn = root => Array.from(root.children).filter(child => child.matches
 const validRoot = root => root?.matches?.("div#chat-controls")
   && !root.closest(".chat-log, .chat-message, [data-message-id]") && groupsIn(root).length > 0;
 
+function adoptedToolbar(elements) {
+  if (!elements) return;
+  for (const element of Object.values(elements)) {
+    if (validRoot(element)) return element;
+    const nested = element?.querySelector?.("#chat-controls");
+    if (validRoot(nested)) return nested;
+  }
+}
+
 export function registerChatToolbarSettings(settings, onChange) {
   const common = { scope: "client", config: true, requiresReload: false, onChange };
   settings.register(MODULE_ID, CHAT_LAYOUT, {
@@ -79,11 +88,11 @@ export function createChatToolbarAppearance({ hooks, getGame = () => globalThis.
     }
     owned.clear(); for (const [element, attributes] of current) owned.set(element, attributes);
   };
-  const sync = (candidate) => {
+  const sync = (elements) => {
     if (!started) return;
     const config = chatToolbarConfig(getGame().settings);
-    if (!config) { release(); return; }
-    const found = validRoot(candidate) ? candidate : getDocument()?.getElementById("chat-controls");
+    if (!config) { if (root) release(); return; }
+    const found = adoptedToolbar(elements) ?? getDocument()?.getElementById("chat-controls");
     const next = found ?? (root?.isConnected ? root : undefined);
     if (!validRoot(next)) { release(); return; }
     if (root !== next) {
@@ -104,11 +113,7 @@ export function createChatToolbarAppearance({ hooks, getGame = () => globalThis.
     if (started) return;
     started = true;
     const on = (event, callback) => subscriptions.push([event, hooks.on(event, callback)]);
-    on("renderChatInput", (_app, elements) => {
-      const candidates = Object.values(elements ?? {}).flatMap(element =>
-        [element, element?.querySelector?.("#chat-controls")]);
-      sync(candidates.find(validRoot));
-    });
+    on("renderChatInput", (_app, elements) => sync(elements));
     on("renderChatLog", () => sync());
     on("closeChatLog", () => sync());
     sync();
@@ -118,5 +123,5 @@ export function createChatToolbarAppearance({ hooks, getGame = () => globalThis.
     for (const [event, id] of subscriptions.splice(0)) hooks.off(event, id);
     release();
   };
-  return Object.freeze({ start, stop, sync });
+  return Object.freeze({ start, stop, sync: () => sync() });
 }

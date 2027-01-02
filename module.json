@@ -2,7 +2,7 @@
   "id": "pf2e-patchwork-qol",
   "title": "PF2e Patchwork",
   "description": "Independently configurable Pathfinder 2e tools for managing held items, Hero Points, token movement history, Rage artwork, spellcasting, GM target indicators, initiative, scene audio and chat controls.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "authors": [{ "name": "SoundSherpa" }],
   "compatibility": { "minimum": "14", "verified": "14.371", "maximum": "14" },
   "relationships": { "systems": [{ "id": "pf2e", "type": "system", "compatibility": { "verified": "8.7.2" } }] },
@@ -11,7 +11,7 @@
   "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
   "url": "https://github.com/SoundSherpa/pf2e-patchwork",
   "manifest": "https://github.com/SoundSherpa/pf2e-patchwork/releases/latest/download/module.json",
-  "download": "https://github.com/SoundSherpa/pf2e-patchwork/releases/download/v1.2.0/pf2e-patchwork-qol-v1.2.0.zip",
+  "download": "https://github.com/SoundSherpa/pf2e-patchwork/releases/download/v1.2.1/pf2e-patchwork-qol-v1.2.1.zip",
   "license": "LICENSE",
   "bugs": "https://github.com/SoundSherpa/pf2e-patchwork/issues"
 }

@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../constants.mjs";
+import { liveElements } from "../live-elements.mjs";
 import { RAGE, characterArt, tokenArt, imagePath, createRageConfig } from "./rage-config.mjs";
 
 // PF2e's Effect: Rage sets this prepared RollOption in the "all" domain.
@@ -18,11 +19,15 @@ function visibleRoll(message, game) {
   return !message.whisper?.length || addressed || message.author?.id === user.id;
 }
 
+function visibleCard(message, game) {
+  return message.isContentVisible === true && message.visible !== false &&
+    (!localRoll(message) || visibleRoll(message, game)) &&
+    message.style !== globalThis.CONST?.CHAT_MESSAGE_STYLES?.OOC &&
+    !message.flags?.[MODULE_ID]?.silentInitiative;
+}
+
 export function chatImage(message, game) {
-  if (message.isContentVisible !== true || message.visible === false ||
-      (localRoll(message) && !visibleRoll(message, game)) ||
-      message.style === globalThis.CONST?.CHAT_MESSAGE_STYLES?.OOC ||
-      message.flags?.[MODULE_ID]?.silentInitiative) return "";
+  if (!visibleCard(message, game)) return "";
   const doc = message.token;
   if ((message.speaker?.token && !doc) || doc?.hidden || doc?.disposition === -2) return "";
   const actor = doc?.actor ?? message.speakerActor;
@@ -34,47 +39,135 @@ export function chatImage(message, game) {
 // Each authorized viewer remembers the state at creation for this session.
 // Never infer historical Rage from the character's current state on render.
 function createChatPortraits(getGame, images) {
-  let remembered = new WeakSet();
+  let remembered = new WeakMap(), decorated = new WeakMap(), early = new WeakMap();
+  let waiting = new WeakMap(), painted = new WeakSet();
+  const views = new Map(), deleted = new WeakSet(), queued = new WeakMap();
+  // A local roll is undecided until its create hook runs. A public marker
+  // can never authorize a private or initiative portrait.
+  const marked = message => localRoll(message) ? remembered.get(message) :
+    message.flags?.[MODULE_ID]?.rageAvatar === true && !deleted.has(message);
   function remember(message) {
-    if (!localRoll(message) || !visibleRoll(message, getGame())) return;
+    if (!localRoll(message) || remembered.has(message)) return;
+    remembered.set(message, false);
+    const roots = early.get(message);
+    early.delete(message);
+    if (!visibleRoll(message, getGame())) return;
     const actor = message.token?.actor ?? message.speakerActor;
     if (!raging(actor) || !message.author?.id) return;
     const authorized = message.author.id === getGame().user.id ? actor.isOwner :
       message.author.isGM || actor.testUserPermission?.(message.author, "OWNER");
-    if (authorized && chatImage(message, getGame())) remembered.add(message);
+    if (!authorized || !chatImage(message, getGame())) return;
+    remembered.set(message, true);
+    for (const html of roots ?? []) render(message, html);
+  }
+  function forget(message) {
+    if (localRoll(message)) remembered.set(message, false);
+    early.delete(message);
+    if (message.flags?.[MODULE_ID]?.rageAvatar === true) deleted.add(message);
+  }
+  // If a private render precedes creation, only creation can authorize it.
+  // History never schedules work. Keep neither the card nor its message alive.
+  function awaitCreation(message, html) {
+    const roots = early.get(message) ?? liveElements();
+    roots.add(html);
+    early.set(message, roots);
+    waiting.set(html, roots);
+  }
+  function restore(html, message) {
+    // Popouts can move a previously painted header without its original root.
+    const slots = decorated.get(html) ?? (painted.has(message) &&
+      html.querySelectorAll("header.message-header > .portrait > img[data-patchwork-rage]"));
+    if (!slots) return;
+    decorated.delete(html);
+    for (const img of slots) images.restore(img);
   }
   function paint(message, html, path) {
     // A private card can have a hidden PF2e portrait before the visible one.
     // Match native artwork without forcing layout or revealing hidden elements.
     const slots = html.querySelectorAll("header.message-header > .portrait > img");
+    if (!slots.length) return restore(html);
+    decorated.set(html, slots);
+    painted.add(message);
     let native;
-    if (path && slots.length > 1) {
+    if (slots.length > 1) {
       const actor = message.token?.actor ?? message.speakerActor;
       native = [actor?.img, message.token?.texture?.src, actor?.prototypeToken?.texture?.src]
         .filter(Boolean).map(src => URL.parse(src, html.baseURI)?.href);
     }
     for (const img of slots) {
       if (img.closest(".message-content")) continue;
-      if (!path || (native && !native.includes(img.src))) images.restore(img);
+      if (native && !native.includes(img.src)) images.restore(img);
       else images.show(img, path);
     }
   }
-  function render(message, html) {
-    const marked = message.flags?.[MODULE_ID]?.rageAvatar === true;
-    if (html.hidden || (!marked && !(localRoll(message) && visibleRoll(message, getGame())))) {
-      if (marked || remembered.has(message)) paint(message, html, "");
-      return;
+  // PF2e prepends its portrait after awaiting the core render. Share one
+  // frame per window, but keep every distinct sidebar and popout element.
+  function queueFor(view) {
+    const pending = new Map();
+    let frame = null;
+    function flush() {
+      frame = null;
+      for (const [html, message] of pending) {
+        pending.delete(html);
+        queued.delete(html);
+        try {
+          // A popout can adopt a card before the frame without a second render.
+          const current = html.ownerDocument?.defaultView;
+          const path = current && !current.closed && !html.hidden && marked(message) && chatImage(message, getGame());
+          if (path) paint(message, html, path);
+          else restore(html, message);
+        } catch {
+          // A stale speaker or header must not block other cards in the frame.
+          restore(html);
+          console.warn("PF2e Patchwork | Could not display a Rage chat portrait.");
+        }
+      }
     }
-    const session = remembered;
-    // PF2e finalizes its portrait after core rendering. Resolve the current
-    // header even if the earlier one already contained a placeholder image.
-    html.ownerDocument.defaultView.requestAnimationFrame(() => {
-      if (remembered !== session) return;
-      const eligible = localRoll(message) ? remembered.has(message) : marked;
-      paint(message, html, eligible && !html.hidden ? chatImage(message, getGame()) : "");
-    });
+    function close() {
+      if (frame !== null) view.cancelAnimationFrame?.(frame);
+      for (const html of pending.keys()) queued.delete(html);
+      pending.clear();
+      view.removeEventListener?.("pagehide", onHide);
+      views.delete(view);
+    }
+    function onHide() {
+      close();
+      images.restoreAll(view);
+    }
+    function add(html, message) {
+      queued.set(html, pending);
+      pending.set(html, message);
+      if (frame === null) frame = view.requestAnimationFrame(flush);
+    }
+    const queue = { close, add };
+    views.set(view, queue);
+    view.addEventListener?.("pagehide", onHide, { once: true });
+    return queue;
   }
-  return { remember, render, clear() { remembered = new WeakSet(); } };
+  function render(message, html) {
+    // Reuse can cross windows. Only the latest render owns this root.
+    const prior = queued.get(html), roots = waiting.get(html);
+    if (prior) { prior.delete(html); queued.delete(html); }
+    if (roots) { roots.delete(html); waiting.delete(html); }
+    const state = marked(message);
+    if (state === false) return restore(html, message);
+    const view = html.ownerDocument?.defaultView;
+    if (view && !view.closed && !html.hidden && visibleCard(message, getGame())) {
+      if (state) return (views.get(view) ?? queueFor(view)).add(html, message);
+      awaitCreation(message, html);
+    }
+    restore(html, message);
+  }
+  function clear() {
+    for (const queue of views.values()) queue.close();
+    images.restoreAll();
+    remembered = new WeakMap();
+    early = new WeakMap();
+    waiting = new WeakMap();
+    decorated = new WeakMap();
+    painted = new WeakSet();
+  }
+  return { remember, forget, render, clear };
 }
 
 // A dynamic ring may display a distinct PIXI texture view over the native
@@ -168,10 +261,12 @@ export function createRageTokens(getGame, loadTexture) {
 
 function createImages() {
   const originals = new WeakMap();
+  const active = liveElements();
   function restore(img) {
     const record = originals.get(img);
     if (!record) return;
     originals.delete(img);
+    active.delete(img);
     img.removeEventListener("error", record.failed);
     img.removeAttribute("data-patchwork-rage");
     if (img.getAttribute("srcset") === record.candidate) img.removeAttribute("srcset");
@@ -188,11 +283,15 @@ function createImages() {
     if (!path || !original || original === path || img.hasAttribute("srcset")) return;
     const failed = () => restore(img);
     originals.set(img, { candidate, failed });
+    active.add(img);
     img.addEventListener("error", failed, { once: true });
     img.setAttribute("data-patchwork-rage", "");
     img.setAttribute("srcset", candidate);
   }
-  return { show, restore };
+  function restoreAll(view) {
+    for (const img of active) if (!view || img.ownerDocument.defaultView === view) restore(img);
+  }
+  return { show, restore, restoreAll };
 }
 
 // Decorate only an existing portrait that belongs to the current actor. Both
@@ -227,8 +326,7 @@ function providerImage(app, game, canvas) {
 }
 
 export function createRageArtwork({ hooks, getGame, getCanvas, getPicker,
-  loadTexture = path => globalThis.foundry.canvas.loadTexture(path),
-  getDocument = () => globalThis.document }) {
+  loadTexture = path => globalThis.foundry.canvas.loadTexture(path) }) {
   const config = createRageConfig({ getGame, getPicker });
   const tokens = createRageTokens(getGame, loadTexture);
   const images = createImages(), sheets = new Map(), listeners = [];
@@ -304,7 +402,6 @@ export function createRageArtwork({ hooks, getGame, getCanvas, getPicker,
     for (const app of providers.keys()) closeProvider(app);
     tokens.clear();
     for (const app of sheets.keys()) closeSheet(app);
-    for (const img of getDocument()?.querySelectorAll("img[data-patchwork-rage]") ?? []) images.restore(img);
   }
   function sync() {
     if (!running) return;
@@ -346,6 +443,7 @@ export function createRageArtwork({ hooks, getGame, getCanvas, getPicker,
     on("updateCombat", expiry);
     on("preCreateChatMessage", stamp);
     on("createChatMessage", portraits.remember);
+    on("deleteChatMessage", portraits.forget);
     on("renderChatMessageHTML", portraits.render);
     canvasReady();
     for (const app of Object.values(globalThis.ui?.windows ?? {})) {

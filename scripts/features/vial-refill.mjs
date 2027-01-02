@@ -1,3 +1,5 @@
+import { liveElements } from "../live-elements.mjs";
+
 // Only a private reminder received during this session can acquire a button.
 // Match the player's own live offer, never a quantity parsed from chat or the DOM.
 export function vialMarker(actor, { value, max, rate, offer }) {
@@ -5,33 +7,27 @@ export function vialMarker(actor, { value, max, rate, offer }) {
 }
 
 export function createVialRefills({ getGame, progress, enabled, eligible, vials, refreshPool }) {
+  // Pool changes arrive by actor, chat events by exact document identity.
   const cards = new Map();
+  const byMessage = new WeakMap();
   const busy = new Set();
   const received = new WeakSet();
-
-  // Foundry can render both sidebar and popout before attaching either
-  // one. Track both without keeping discarded DOM trees alive.
-  function* buttons(card) {
-    for (const ref of card.buttons) {
-      const button = ref.deref();
-      if (button) yield button;
-      else card.buttons.delete(ref);
-    }
-  }
 
   function retire(actor) {
     const card = cards.get(actor);
     if (!card) return;
     cards.delete(actor);
-    for (const button of buttons(card)) {
+    byMessage.delete(card.message);
+    for (const button of card.buttons) {
+      card.buttons.delete(button);
       button.onclick = null;
       button.remove();
     }
-    card.buttons.clear();
   }
 
   function forget(message) {
-    for (const [actor, card] of cards) if (card.message === message) retire(actor);
+    const card = byMessage.get(message);
+    if (card) retire(card.actor);
   }
 
   function originalWhisper(game, { message, viewer, content, audience }) {
@@ -65,8 +61,10 @@ export function createVialRefills({ getGame, progress, enabled, eligible, vials,
           !message.content.includes(vialMarker(actor, state))) continue;
       retire(actor);
       if (!busy.has(actor) && eligible(game, actor)) {
-        cards.set(actor, { actor, message, viewer, audience: [...message.whisper], content: message.content,
-          offer, value, max, rate, buttons: new Set() });
+        const card = { actor, message, viewer, audience: [...message.whisper], content: message.content,
+          offer, value, max, rate, buttons: liveElements() };
+        cards.set(actor, card);
+        byMessage.set(message, card);
       }
       return;
     }
@@ -90,7 +88,7 @@ export function createVialRefills({ getGame, progress, enabled, eligible, vials,
     // Consume locally before any asynchronous work. A failed write can have
     // partially completed in PF2e, so never retry it from the same message.
     busy.add(actor);
-    for (const button of buttons(card)) button.disabled = true;
+    for (const button of card.buttons) button.disabled = true;
     try {
       if (!current(game, card) || target <= value || target > max) {
         globalThis.ui.notifications.warn(game.i18n.localize("PATCHWORK.Vials.Stale"));
@@ -116,13 +114,11 @@ export function createVialRefills({ getGame, progress, enabled, eligible, vials,
   }
 
   function render(message, html) {
-    if (!cards.size || html.hidden) return;
-    const card = [...cards.values()].find(entry => entry.message === message);
-    if (!card) return;
+    const card = byMessage.get(message);
+    if (!card || busy.has(card.actor) || html.hidden) return;
     const root = html.querySelector(".message-content .patchwork-vials");
     if (!root) return;
     const game = getGame();
-    if (busy.has(card.actor)) return;
     try {
       if (!current(game, card)) return retire(card.actor);
     } catch {
@@ -130,7 +126,7 @@ export function createVialRefills({ getGame, progress, enabled, eligible, vials,
       globalThis.ui.notifications.warn(game.i18n.localize("PATCHWORK.Vials.Stale"));
       return;
     }
-    for (const old of buttons(card)) if (root.contains(old)) return;
+    for (const old of card.buttons) if (root.contains(old)) return;
     const count = card.offer.count;
     const button = root.ownerDocument.createElement("button");
     button.type = "button";
@@ -142,7 +138,7 @@ export function createVialRefills({ getGame, progress, enabled, eligible, vials,
       event.stopPropagation();
       return refill(card);
     };
-    card.buttons.add(new WeakRef(button));
+    card.buttons.add(button);
     root.append(button);
   }
 

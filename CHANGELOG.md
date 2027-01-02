@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.1
+
+### Performance Improvements
+
+- Reduced unnecessary processing when rendering chat messages, Hero Point receipts, Rage portraits and Alchemist Vial reminders.
+- Improved chat sidebar and popout handling.
+- Reduced unnecessary interface processing during token refreshes and canvas panning.
+- Improved cleanup of chat decorations when visibility changes.
+
 ## v1.2.0
 
 ### Hand Management

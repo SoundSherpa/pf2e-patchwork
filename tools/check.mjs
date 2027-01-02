@@ -55,6 +55,7 @@ export const SOURCE_FILES = [
   "scripts/features/token-movement-ui.mjs",
   "scripts/features/token-movement.mjs",
   "scripts/features/vial-refill.mjs",
+  "scripts/live-elements.mjs",
   "scripts/main.mjs",
   "scripts/settings.mjs",
   "styles/patchwork.css",

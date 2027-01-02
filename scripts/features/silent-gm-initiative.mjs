@@ -51,9 +51,9 @@ export function registerSilentInitiativeSetting(settings) {
 }
 
 export function silenceInitiative(message, game, userId) {
-  if (game.system?.id !== "pf2e" || Number(game.release?.generation) !== 14 ||
-      !game.user?.isGM || userId !== game.user.id || message.author?.id !== userId ||
-      message.flags?.core?.initiativeRoll !== true) return false;
+  if (message?.flags?.core?.initiativeRoll !== true || game.system?.id !== "pf2e" ||
+      Number(game.release?.generation) !== 14 || !game.user?.isGM ||
+      userId !== game.user.id || message.author?.id !== userId) return false;
   const mode = initiativeMode(game.settings.get(MODULE_ID, SILENT_INITIATIVE));
   if (mode === "disabled") return false;
   const nativePrivate = message.blind === true || message.whisper?.length > 0 &&
@@ -77,8 +77,8 @@ export function silenceInitiative(message, game, userId) {
 }
 
 export function isSilentInitiative(message) {
-  return message?.author?.isGM === true && message.flags?.core?.initiativeRoll === true &&
-    message.flags?.[MODULE_ID]?.[SILENT_INITIATIVE_FLAG] === true;
+  return message?.flags?.core?.initiativeRoll === true &&
+    message.flags?.[MODULE_ID]?.[SILENT_INITIATIVE_FLAG] === true && message.author?.isGM === true;
 }
 
 export function createSilentGMInitiative({ hooks, getGame = () => globalThis.game,
@@ -92,7 +92,7 @@ export function createSilentGMInitiative({ hooks, getGame = () => globalThis.gam
     const original = chat.notify;
     const state = { chat, original, active: true, wrapper: null };
     state.wrapper = function(message, ...args) {
-      if (state.active && !getGame().user?.isGM && isSilentInitiative(message)) return;
+      if (state.active && isSilentInitiative(message) && !getGame().user?.isGM) return;
       return original.call(this, message, ...args);
     };
     notification = state; chat.notify = state.wrapper;
@@ -120,7 +120,7 @@ export function createSilentGMInitiative({ hooks, getGame = () => globalThis.gam
         // Core can render hidden roll placeholders. Mark the detached element
         // before ChatLog inserts it; never delete a persisted message. The flag
         // keeps historical private messages private after the setting is off.
-        if (!getGame().user?.isGM && isSilentInitiative(message)) {
+        if (isSilentInitiative(message) && !getGame().user?.isGM) {
           html.setAttribute("data-patchwork-silent-initiative", "");
           html.hidden = true;
         }
